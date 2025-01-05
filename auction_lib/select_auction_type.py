@@ -1,0 +1,76 @@
+from discord import Interaction, SelectOption, ButtonStyle
+from discord.ui import View, Select, Modal, TextInput, Button, button
+
+from .auction_types import ALLOWED_TYPES
+from .auction_modal import AuctionModal
+
+class SelectAuctionTypeView(View):
+    def __init__(self, auction_generic_params: dict, message=None):
+        super().__init__()
+        self.selected_auction_type = None
+        self.message = message
+        self.auction_generic_params = auction_generic_params
+        self.add_item(SelectAuctionType(self))
+
+class SelectAuctionType(Select):
+    def __init__(self, parent_view: View):
+        self.parent_view = parent_view
+        options = [SelectOption(label=k, description=v) for k,v in ALLOWED_TYPES.items()]
+        super().__init__(placeholder="Choose an option...", options=options, min_values=1, max_values=1)
+
+    async def callback(self, interaction: Interaction):
+        self.parent_view.selected_auction_type = self.values[0].lower()
+        if self.values[0].lower() == "roll":
+            await interaction.response.send_modal(RollParametersModal(self.parent_view))
+        await self.parent_view.message.delete()
+
+class RollParametersModal(Modal, title="Roll Auction Parameters"):
+    def __init__(self, parent_view):
+        super().__init__()
+        self.parent_view = parent_view
+
+        self.min_value = TextInput(
+            label="Minimum Value",
+            placeholder="Enter the minimum roll value",
+            default='1',
+            required=True
+        )
+        self.max_value = TextInput(
+            label="Maximum Value",
+            placeholder="Enter the maximum roll value",
+            default='100',
+            required=True
+        )
+        self.add_item(self.min_value)
+        self.add_item(self.max_value)
+
+    async def on_submit(self, interaction: Interaction):
+        min_value = int(self.min_value.value)
+        max_value = int(self.max_value.value)
+        if min_value >= max_value:
+            await interaction.response.send_message("Error: Minimum value must be less than maximum value.", ephemeral=True)
+            return
+        self.parent_view.auction_generic_params['auction_type'] = self.parent_view.selected_auction_type
+        self.parent_view.auction_generic_params['auction_params'] = {"min_value": min_value, "max_value": max_value}
+
+        intermediate_button_view = IntermediateButtonView(self.parent_view)
+        await interaction.response.send_message(
+            "Roll parameters set. Proceed to enter generic auction info.",
+            view=intermediate_button_view,
+            ephemeral=True
+        )
+        message = await interaction.original_response()
+        intermediate_button_view.message = message
+
+class IntermediateButtonView(View):
+    def __init__(self, parent_view, message=None):
+        super().__init__()
+        self.parent_view = parent_view
+        self.message = message
+
+    @button(label="Continue", style=ButtonStyle.primary)
+    async def continue_button(self, interaction: Interaction, button_: Button):
+        await interaction.response.send_modal(AuctionModal(**self.parent_view.auction_generic_params))
+        await self.message.delete()
+
+
