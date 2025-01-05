@@ -29,7 +29,7 @@ async def create(interaction: Interaction, *, auction_name: str, image: Optional
         return
     auction_generic_params = {'name' : auction_name,
                               'bot' : bot,
-                              'author' : interaction.user.name,
+                              'author' : interaction.user,
                               'auction_list' : auctions,
                               'image' : image}
     select_auction_type_view = SelectAuctionTypeView(auction_generic_params)

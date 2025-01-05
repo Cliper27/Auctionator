@@ -11,7 +11,7 @@ from .auction_buttons import ButtonsView
 class AuctionModal(ui.Modal, title="Create Auction"):
     def __init__(self, name: str,
                  bot: commands.Bot,
-                 author: str,
+                 author: Interaction.user,
                  auction_type: str,
                  auction_list: AuctionsList,
                  auction_params: dict = None,
@@ -26,6 +26,7 @@ class AuctionModal(ui.Modal, title="Create Auction"):
         self.auction_list = auction_list
         self.auction_data = None
         self.thumbnail_image = 'gavel_icon.png'
+        self.embed = None
 
         # Add the fields to the form
         self.add_item(ui.TextInput(label="Auction URL (optional)",
@@ -42,20 +43,25 @@ class AuctionModal(ui.Modal, title="Create Auction"):
         description = self.children[1].value or None
         thumbnail_file = File(f"./resources/{self.thumbnail_image}", filename=self.thumbnail_image)
 
-        embed = Embed(title=f'{self.name}', description=f"{description or 'No description provided.'}", color=0x583c2c)
-        embed.set_thumbnail(url=f'attachment://{self.thumbnail_image}')
-        embed.add_field(name=f'{self.auction_type} {self.auction_params['min_value']} - {self.auction_params['max_value']}',
+        self.embed = Embed(title=f'{self.name}',
+                           description=f"{description or '*No description provided.*'}",
+                           color=0x583c2c)
+        self.embed.set_author(name=self.author.name, icon_url=self.author.avatar.url)
+        self.embed.set_thumbnail(url=f'attachment://{self.thumbnail_image}')
+        self.embed.add_field(name=f'{self.auction_type} {self.auction_params['min_value']} - {self.auction_params['max_value']}',
                         value=Roll.description.replace('min_value', f'{self.auction_params['min_value']}')
                                               .replace('max_value', f'{self.auction_params['max_value']}'),
                         inline=False)
         if image:
-            embed.set_image(url=self.image.url)
+            self.embed.set_image(url=self.image.url)
         if url:
-            embed.add_field(name="URL", value=url, inline=False)
-        embed.set_footer(text=f'Auction created by {self.author}')
+            self.embed.add_field(name="URL", value=url, inline=False)
+
+        self.embed.add_field(name='Bids', value='*No bids yet.*', inline=False)
+        # self.embed.set_footer(text=f'Auction created by {self.author.name}')
 
         buttons_view = ButtonsView(self)
-        await interaction.response.send_message(embed=embed, file=thumbnail_file, view=buttons_view)
+        await interaction.response.send_message(embed=self.embed, file=thumbnail_file, view=buttons_view)
         message = await interaction.original_response()
         buttons_view.message = message
 

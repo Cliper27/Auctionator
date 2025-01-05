@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Optional
 
-from discord import Message
+from discord import Message, Interaction
 
 from .auction_types import ALLOWED_TYPES, Bid, Roll
 
@@ -10,7 +10,7 @@ class Auction:
     name: str
     auction_type_name: str
     auction_params: dict
-    author: str
+    author: Interaction.user
     message: Message
     image: Optional[str] = None
     url: Optional[str] = None
@@ -24,7 +24,6 @@ class Auction:
 
         if self.auction_type_name.lower() == 'roll':
             self.auction = Roll(**self.auction_params)
-            # TODO pass instance Roll
 
 
     def __str__(self):
@@ -35,7 +34,7 @@ class Auction:
             f"Image: {self.image or 'None'}\n"
             f"URL: {self.url or 'None'}\n"
             f"Description: {self.description or 'No description provided.'}\n"
-            f"Author: {self.author}"
+            f"Author: {self.author.name}"
         )
 
 class AuctionsList:
