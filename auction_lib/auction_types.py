@@ -1,6 +1,6 @@
 import random
 from dataclasses import dataclass
-from typing import Final, ClassVar
+from typing import Final, ClassVar, Any, Optional
 from datetime import datetime
 
 from discord import Interaction
@@ -41,7 +41,7 @@ class GenericAuction:
         self.bids = Bids()
         self.winning_bids = Bids()
 
-    def bid(self, author: str):
+    def bid(self, author: Interaction.user, amount: Any):
         raise NotImplementedError
 
     def break_tie(self) -> tuple[Bids[Bid], Bids[Bid]]:
@@ -66,7 +66,7 @@ class Roll(GenericAuction):
     def __post_init__(self):
         super().__init__()
 
-    def bid(self, author: str) -> Bid:
+    def bid(self, author: Interaction.user, amount: Any=None) -> Bid:
         b = Bid(author=author, amount=random.randint(self.min_value, self.max_value))
         self.bids.append(b)
         return b
@@ -78,30 +78,27 @@ class Roll(GenericAuction):
         self.get_winning_bids(new_bids_)
         return self.winning_bids, new_bids_
 
-    # def break_tie_recursive(self) -> Bids[Bid]:
-    #     if len(self.winning_bids) < 2:
-    #         return self.winning_bids
-    #     new_bids_ = Bids([self.bid(author=b.author) for b in self.winning_bids])
-    #     self.winning_bids = Roll.get_winning_bids(new_bids_)
-    #     return self.break_tie_recursive()
 
+@dataclass
+class English(GenericAuction):
+    description: ClassVar[str] = ("Open ascending price auction. A minimum bidding increment can be set."
+                                  "The highest bid wins.\n") # max 100 chars before '\n'
+    min_bid_increment: int=0
 
-ALLOWED_TYPES: Final[dict[str, str]] = {'roll' : Roll.description[:Roll.description.index('\n')]}
+    def __post_init__(self):
+        super().__init__()
+        self.winner: Optional[Bid] = None
 
-if __name__ == '__main__':
-    auction = Roll(min_value=1, max_value=3)
-    auction.bid('Pepe1')
-    auction.bid('Pepe2')
-    auction.bid('Pepe3')
-    auction.bid('Pepe4')
-    auction.bid('Pepe5')
+    def bid(self, author: Interaction.user, amount: int | float) -> Optional[Bid]:
+        if self.winner is not None:
+            if amount < self.winner.amount:
+                return
+            if amount < (self.winner.amount + self.min_bid_increment):
+                return
+        b = Bid(author=author, amount=amount)
+        self.winner = b
+        self.bids.append(b)
+        return b
 
-    print(auction.bids)
-    print('-----------')
-    print(auction.winning_bids)
-
-    wb, nb = auction.break_tie()
-    print('==============')
-    print(nb)
-    print('------------')
-    print(wb)
+ALLOWED_TYPES: Final[dict[str, str]] = {'roll' : Roll.description[:Roll.description.index('\n')],
+                                        'english': English.description[:English.description.index('\n')]}

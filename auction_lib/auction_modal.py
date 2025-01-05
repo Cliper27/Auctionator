@@ -3,6 +3,7 @@ from typing import Optional
 from discord import Interaction, ui, Embed, TextStyle, Attachment, File, ButtonStyle
 from discord.ext import commands
 
+from . import English
 from .auction_data import Auction, AuctionsList
 from .auction_types import Roll
 from .auction_buttons import ButtonsView
@@ -47,10 +48,16 @@ class AuctionModal(ui.Modal, title="Create Auction"):
                            color=0x583c2c)
         self.embed.set_author(name=self.author.name, icon_url=self.author.avatar.url)
         self.embed.set_thumbnail(url=f'attachment://{self.thumbnail_image}')
-        self.embed.add_field(name=f'{self.auction_type} {self.auction_params['min_value']} - {self.auction_params['max_value']}',
-                        value=Roll.description.replace('min_value', f'{self.auction_params['min_value']}')
-                                              .replace('max_value', f'{self.auction_params['max_value']}'),
-                        inline=False)
+
+        if self.auction_type == 'roll':
+            self.embed.add_field(name=f'{self.auction_type} {self.auction_params['min_value']} - {self.auction_params['max_value']}',
+                            value=Roll.description.replace('min_value', f'{self.auction_params['min_value']}')
+                                                  .replace('max_value', f'{self.auction_params['max_value']}'),
+                            inline=False)
+        elif self.auction_type == 'english':
+            self.embed.add_field(name=f'{self.auction_type} (increment of {self.auction_params['min_bid_increment']})',
+                            value=English.description.replace('min_bid_increment', f'{self.auction_params['min_bid_increment']}'),
+                            inline=False)
         if image:
             self.embed.set_image(url=self.image.url)
         if url:

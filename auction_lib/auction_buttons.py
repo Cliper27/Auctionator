@@ -1,5 +1,5 @@
 from discord import ui, ButtonStyle, Interaction, Embed
-from discord.ui import View, Button, button
+from discord.ui import View, Button, button, Modal, TextInput
 
 
 class ButtonsView(ui.View):
@@ -27,30 +27,87 @@ class BidButton(ui.Button):
                                                         "and you already submitted yours!", ephemeral=True)
                 return
 
-        await interaction.response.defer()
+            await interaction.response.defer()
 
-        self.parent_modal.auction_data.auction.bid(interaction.user.name)
-        self.parent_modal.auction_data.auction.bid('Pepe')
-        self.parent_modal.auction_data.auction.bid('Juanito')
-        self.parent_modal.auction_data.auction.bid('Habny')
-        self.parent_modal.auction_data.auction.bid('sftj')
-        self.parent_modal.auction_data.auction.bid('Haghjkbny')
-
-        # self.parent_modal.auction_data.auction.bid(interaction.user.name)
-        bids = self.parent_modal.auction_data.auction.bids
-        winning_bids = self.parent_modal.auction_data.auction.get_winning_bids(bids)
-        # winning_bids = self.parent_modal.auction_data.auction.winning_bids
-        value = ''
-        if auction_type == 'roll':
+            self.parent_modal.auction_data.auction.bid(interaction.user)
+            bids = self.parent_modal.auction_data.auction.bids
+            winning_bids = self.parent_modal.auction_data.auction.get_winning_bids(bids)
+            value = ''
             for b in bids:
                 if b in winning_bids:
                     value += f'{b.author} - `{b.amount}` 🏆\n'
                 else:
                     value += f'{b.author} - `{b.amount}`\n'
 
+            new_embed = self.parent_modal.embed
+            new_embed.set_field_at(-1, name="Bids", value=value, inline=False)
+            await self.parent_view.message.edit(embed=new_embed)
+        elif auction_type == 'english':
+            await interaction.response.send_modal(EnglishBidAmountModal(self.parent_modal, self.parent_view))
+
+class EnglishBidAmountModal(Modal, title="Bid amount"):
+    def __init__(self, parent_modal, parent_view):
+        super().__init__()
+        self.parent_modal = parent_modal
+        self.parent_view = parent_view
+        self.bid_amount = 0
+        self.bid_amount_ti = TextInput(
+            label="Bid amount",
+            placeholder="Enter bid amount",
+            required=True
+        )
+        self.add_item(self.bid_amount_ti)
+
+    async def on_submit(self, interaction: Interaction):
+        self.bid_amount = float(self.bid_amount_ti.value)
+        if self.bid_amount <= 0:
+            await interaction.response.send_message("Error: Bid amount must be greater than 0.", ephemeral=True)
+            return
+        min_bid_increment = self.parent_modal.auction_data.auction.min_bid_increment
+        if self.parent_modal.auction_data.auction.winner is None:
+            winner_amount = 0
+        else:
+            winner_amount = self.parent_modal.auction_data.auction.winner.amount
+        if self.bid_amount <= winner_amount:
+            await interaction.response.send_message(f"Error: Bid amount must be greater than the previous.", ephemeral=True)
+            return
+        if self.bid_amount < (winner_amount + min_bid_increment):
+            await interaction.response.send_message(f"Error: The minimum bidding increment is {min_bid_increment}.", ephemeral=True)
+            return
+
+        submit_bid_button_view = SubmitAmountButtonView(self.parent_modal, self.parent_view, self.bid_amount)
+        await interaction.response.send_message(
+            "",
+            view=submit_bid_button_view,
+            ephemeral=True
+        )
+        message = await interaction.original_response()
+        submit_bid_button_view.message = message
+
+class SubmitAmountButtonView(View):
+    def __init__(self, parent_modal, parent_view, bid_amount, message=None):
+        super().__init__()
+        self.parent_modal = parent_modal
+        self.parent_view = parent_view
+        self.bid_amount = bid_amount
+        self.message = message
+
+    @button(label="Submit", style=ButtonStyle.success)
+    async def submit_button(self, interaction: Interaction, button_: Button):
+        self.parent_modal.auction_data.auction.bid(interaction.user, self.bid_amount)
+        bids = sorted(self.parent_modal.auction_data.auction.bids, key=lambda x: x.amount, reverse=True)
+        value = ''
+        for i, b in enumerate(bids):
+            a = int(b.amount) if b.amount.is_integer() else b.amount
+            if i==0:
+                value += f'{b.author.name} - `{a}` 🏆\n'
+            else:
+                value += f'{b.author.name} - `{a}`\n'
+
         new_embed = self.parent_modal.embed
         new_embed.set_field_at(-1, name="Bids", value=value, inline=False)
         await self.parent_view.message.edit(embed=new_embed)
+        await self.message.delete()
 
 class BreakTieButton(ui.Button):
     def __init__(self, parent_modal, parent_view):
@@ -142,7 +199,7 @@ class AuctionControlButton(ui.Button):
             await interaction.response.send_message("You are not authorized to control this auction!", ephemeral=True)
             return
 
-        self.break_tie_button.disabled = False
+        self.break_tie_button.disabled = False if self.parent_modal.auction_data.auction_type_name.lower() == 'roll' else True
         if self.bid_button.disabled:
             self.bid_button.disabled = False
             self.bid_button.style = ButtonStyle.success

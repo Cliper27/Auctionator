@@ -22,7 +22,38 @@ class SelectAuctionType(Select):
         self.parent_view.selected_auction_type = self.values[0].lower()
         if self.values[0].lower() == "roll":
             await interaction.response.send_modal(RollParametersModal(self.parent_view))
+        elif self.values[0].lower() == "english":
+            await interaction.response.send_modal(EnglishParametersModal(self.parent_view))
         await self.parent_view.message.delete()
+
+class EnglishParametersModal(Modal, title="English Auction Parameters"):
+    def __init__(self, parent_view):
+        super().__init__()
+        self.parent_view = parent_view
+        self.min_bid_increment = TextInput(
+            label="Minimum bidding increment",
+            placeholder="Enter the minimum bidding increment",
+            default='0',
+            required=True
+        )
+        self.add_item(self.min_bid_increment)
+
+    async def on_submit(self, interaction: Interaction):
+        min_bid_increment = int(self.min_bid_increment.value)
+        if min_bid_increment < 0:
+            await interaction.response.send_message("Error: Minimum bidding increment must be equal or greater than 0.", ephemeral=True)
+            return
+        self.parent_view.auction_generic_params['auction_type'] = self.parent_view.selected_auction_type
+        self.parent_view.auction_generic_params['auction_params'] = {"min_bid_increment": min_bid_increment}
+
+        intermediate_button_view = IntermediateButtonView(self.parent_view)
+        await interaction.response.send_message(
+            "English parameters set. Proceed to enter generic auction info.",
+            view=intermediate_button_view,
+            ephemeral=True
+        )
+        message = await interaction.original_response()
+        intermediate_button_view.message = message
 
 class RollParametersModal(Modal, title="Roll Auction Parameters"):
     def __init__(self, parent_view):

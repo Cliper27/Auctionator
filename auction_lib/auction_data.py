@@ -3,7 +3,7 @@ from typing import Optional
 
 from discord import Message, Interaction
 
-from .auction_types import ALLOWED_TYPES, Bid, Roll
+from .auction_types import ALLOWED_TYPES, Bid, Roll, English
 
 @dataclass
 class Auction:
@@ -24,6 +24,8 @@ class Auction:
 
         if self.auction_type_name.lower() == 'roll':
             self.auction = Roll(**self.auction_params)
+        if self.auction_type_name.lower() == 'english':
+            self.auction = English(**self.auction_params)
 
 
     def __str__(self):
