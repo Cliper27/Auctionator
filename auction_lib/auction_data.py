@@ -79,5 +79,5 @@ class AuctionsList:
         for au in self.auctions:
             s += f'**{au.name}** \t `{au.state}`\n'
         if not s:
-            s = '*No auctions have been created.*'
+            s = '*There are no auctions at this moment.*'
         return s

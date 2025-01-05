@@ -28,7 +28,6 @@ class AuctionModal(ui.Modal, title="Create Auction"):
         self.thumbnail_image = 'gavel_icon.png'
         self.embed = None
 
-        # Add the fields to the form
         self.add_item(ui.TextInput(label="Auction URL (optional)",
                                    required=False,
                                    placeholder='URL link'))
@@ -58,7 +57,6 @@ class AuctionModal(ui.Modal, title="Create Auction"):
             self.embed.add_field(name="URL", value=url, inline=False)
 
         self.embed.add_field(name='Bids', value='*No bids yet.*', inline=False)
-        # self.embed.set_footer(text=f'Auction created by {self.author.name}')
 
         buttons_view = ButtonsView(self)
         await interaction.response.send_message(embed=self.embed, file=thumbnail_file, view=buttons_view)
