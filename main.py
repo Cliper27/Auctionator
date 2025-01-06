@@ -46,7 +46,7 @@ async def list_(interaction: Interaction) -> None:
 
 @bot.tree.command(name="help", description="Lists all available commands")
 async def help_(interaction: Interaction):
-    embed = Embed(title='Hello!',
+    embed = Embed(title='Hello there!',
                   color=0x583c2c,
                   description="I'm a bot that handles auctions. "
                               "You can create an auction with the command "
@@ -66,6 +66,8 @@ async def help_(interaction: Interaction):
     for k, v in ALLOWED_TYPES.items():
         value += f' - **{k}**: {v}\n'
     embed.add_field(name='Auction types', value=value, inline=False)
+
+    embed.add_field(name="Donate :hearts:", value="https://ko-fi.com/cliper27", inline=False)
 
     await interaction.response.send_message(embed=embed, ephemeral=True)
 
