@@ -67,7 +67,7 @@ async def help_(interaction: Interaction):
     for k, v in ALLOWED_TYPES.items():
         value += f' - **{k}**: {v}\n'
     embed.add_field(name='Auction types', value=value, inline=False)
-    embed.add_field(name="Community discord", value="https://discord.gg/7KuTQfKQ", inline=False)
+    embed.add_field(name="Community discord", value="https://discord.gg/U5eCmu79wD", inline=False)
     embed.add_field(name="Donate :hearts:", value="https://ko-fi.com/cliper27", inline=False)
     await interaction.response.send_message(embed=embed, ephemeral=True)
 
