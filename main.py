@@ -77,6 +77,14 @@ async def on_ready() -> None:
     await bot.tree.sync()
     print(f'{bot.user} is now running!')
 
+@bot.event
+async def on_message_delete(message) -> None:
+    if message not in auctions.messages:
+        return
+    idx = auctions.messages.index(message)
+    auctions.delete_auction(auctions.auctions[idx])
+
+
 def main() -> None:
     handler = RotatingFileHandler(filename='logs/auctionator.log',
                                           encoding='utf-8',

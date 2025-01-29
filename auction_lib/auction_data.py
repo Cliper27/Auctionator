@@ -42,6 +42,7 @@ class Auction:
 class AuctionsList:
     auctions: list[Auction] = []
     names: list[str] = []
+    messages: list[Message] = []
     def add_auction(self, new_auction: Auction) -> int:
         if not isinstance(new_auction, Auction):
             print(type(new_auction))
@@ -52,6 +53,7 @@ class AuctionsList:
             return 1
         self.auctions.append(new_auction)
         self.names.append(new_auction.name)
+        self.messages.append(new_auction.message)
         print('Auction created successfully.')
         return 0
 
@@ -60,6 +62,7 @@ class AuctionsList:
             if au.name == auction.name:
                 self.auctions.remove(au)
                 self.names.remove(auction.name)
+                self.messages.remove(auction.message)
                 print('Auction deleted successfully.')
                 return
         print('Auction not found.')
@@ -69,6 +72,7 @@ class AuctionsList:
             if au.name == auction_name:
                 self.auctions.remove(au)
                 self.names.remove(auction_name)
+                self.messages.remove(au.message)
                 print('Auction deleted successfully.')
                 return
         print('Auction not found.')
