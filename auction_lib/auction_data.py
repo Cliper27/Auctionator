@@ -40,9 +40,11 @@ class Auction:
         )
 
 class AuctionsList:
-    auctions: list[Auction] = []
-    names: list[str] = []
-    messages: list[Message] = []
+    def __init__(self):
+        self.auctions: list[Auction] = []
+        self.names: list[str] = []
+        self.messages: list[Message] = []
+
     def add_auction(self, new_auction: Auction) -> int:
         if not isinstance(new_auction, Auction):
             print(type(new_auction))
