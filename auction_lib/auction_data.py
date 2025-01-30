@@ -54,7 +54,7 @@ class AuctionsList:
         self.auctions.append(new_auction)
         self.names.append(new_auction.name)
         self.messages.append(new_auction.message)
-        print('Auction created successfully.')
+        print(f'Auction created successfully in Guild {new_auction.message.guild.id}.')
         return 0
 
     def delete_auction(self, auction: Auction):
@@ -73,7 +73,7 @@ class AuctionsList:
                 self.auctions.remove(au)
                 self.names.remove(auction_name)
                 self.messages.remove(au.message)
-                print('Auction deleted successfully.')
+                print(f'Auction deleted successfully in Guild {au.message.guild.id}.')
                 return
         print('Auction not found.')
 

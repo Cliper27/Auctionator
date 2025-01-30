@@ -18,19 +18,23 @@ COMMAND_PREFIX: Final[str] = '/'
 intents: Intents = Intents.default()
 intents.message_content = True  # NOQA
 bot: commands.Bot = commands.Bot(command_prefix=COMMAND_PREFIX, intents=intents)
-auctions: AuctionsList = AuctionsList()
+auctions: dict[str, AuctionsList] = {}
 
 
 @bot.tree.command(name="create_auction",
                   description="Create a new auction.")
 async def create(interaction: Interaction, *, auction_name: str, image: Optional[Attachment]=None) -> None:
-    if auction_name in auctions.names:
+    gid = str(interaction.guild.id)
+    if gid not in auctions:
+        auctions[gid] = AuctionsList()
+
+    if auction_name in auctions[gid].names:
         await interaction.response.send_message("Auction already exists.", ephemeral=True)
         return
     auction_generic_params = {'name' : auction_name,
                               'bot' : bot,
                               'author' : interaction.user,
-                              'auction_list' : auctions,
+                              'auction_list' : auctions[gid],
                               'image' : image}
     select_auction_type_view = SelectAuctionTypeView(auction_generic_params)
     await interaction.response.send_message('Choose the type of auction:',
@@ -42,7 +46,10 @@ async def create(interaction: Interaction, *, auction_name: str, image: Optional
 @bot.tree.command(name="list_auctions",
                   description="List all currently open auctions.")
 async def list_(interaction: Interaction) -> None:
-    await interaction.response.send_message(f'{auctions}', ephemeral=True)
+    gid = str(interaction.guild.id)
+    if gid not in auctions:
+        auctions[gid] = AuctionsList()
+    await interaction.response.send_message(f'{auctions[gid]}', ephemeral=True)
 
 
 @bot.tree.command(name="help", description="Lists all available commands")
@@ -79,10 +86,13 @@ async def on_ready() -> None:
 
 @bot.event
 async def on_message_delete(message) -> None:
-    if message not in auctions.messages:
+    gid = str(message.guild.id)
+    if gid not in auctions:
         return
-    idx = auctions.messages.index(message)
-    auctions.delete_auction(auctions.auctions[idx])
+    if message not in auctions[gid].messages:
+        return
+    idx = auctions[gid].messages.index(message)
+    auctions[gid].delete_auction(auctions[gid].auctions[idx])
 
 
 def main() -> None:
