@@ -32,15 +32,19 @@ class BidButton(ui.Button):
             self.parent_modal.auction_data.auction.bid(interaction.user)
             bids = self.parent_modal.auction_data.auction.bids
             winning_bids = self.parent_modal.auction_data.auction.get_winning_bids(bids)
-            value = ''
+            value_usr, value_bid = '', ''
             for b in bids:
                 if b in winning_bids:
-                    value += f'{b.author} - `{b.amount}` 🏆\n'
+                    value_usr += f'<@{b.author.id}> 🏆\n'
+                    value_bid += f'`{b.amount}`\n'
                 else:
-                    value += f'{b.author} - `{b.amount}`\n'
+                    value_usr += f'<@{b.author.id}>\n'
+                    value_bid += f'`{b.amount}`\n'
 
             new_embed = self.parent_modal.embed
-            new_embed.set_field_at(-1, name="Bids", value=value, inline=False)
+            new_embed.set_field_at(-3, name="Bids", value='', inline=False)
+            new_embed.set_field_at(-2, name="", value=value_usr, inline=True)
+            new_embed.set_field_at(-1, name="", value=value_bid, inline=True)
             await self.parent_view.message.edit(embed=new_embed)
         elif auction_type == 'english':
             await interaction.response.send_modal(EnglishBidAmountModal(self.parent_modal, self.parent_view))
@@ -96,16 +100,20 @@ class SubmitAmountButtonView(View):
     async def submit_button(self, interaction: Interaction, button_: Button):
         self.parent_modal.auction_data.auction.bid(interaction.user, self.bid_amount)
         bids = sorted(self.parent_modal.auction_data.auction.bids, key=lambda x: x.amount, reverse=True)
-        value = ''
+        value_usr, value_bid = '', ''
         for i, b in enumerate(bids):
             a = int(b.amount) if b.amount.is_integer() else b.amount
             if i==0:
-                value += f'{b.author.name} - `{a}` 🏆\n'
+                value_usr += f'<@{b.author.id}> 🏆\n'
+                value_bid += f'`{a}`\n'
             else:
-                value += f'{b.author.name} - `{a}`\n'
+                value_usr += f'<@{b.author.id}>\n'
+                value_bid += f'`{a}`\n'
 
         new_embed = self.parent_modal.embed
-        new_embed.set_field_at(-1, name="Bids", value=value, inline=False)
+        new_embed.set_field_at(-3, name="Bids", value='', inline=False)
+        new_embed.set_field_at(-2, name="", value=value_usr, inline=True)
+        new_embed.set_field_at(-1, name="", value=value_bid, inline=True)
         await self.parent_view.message.edit(embed=new_embed)
         await self.message.delete()
 
@@ -120,32 +128,36 @@ class BreakTieButton(ui.Button):
 
         await interaction.response.defer()
 
-        value = self.parent_modal.embed.fields[-1].value
+        value_usr = self.parent_modal.embed.fields[-2].value
+        value_bid = self.parent_modal.embed.fields[-1].value
         if auction_type == 'roll':
             old_bids = self.parent_modal.auction_data.auction.bids
             old_winning_bids = self.parent_modal.auction_data.auction.winning_bids
             if len(old_winning_bids) >= 2:
                 new_winning_bids, new_bids = self.parent_modal.auction_data.auction.break_tie()
-                print(old_bids)
-                print('----------')
-                print(old_winning_bids)
-                lines = value.split("\n")
-                if not lines[-1]: lines = lines[:-1]
-                updated_lines = []
-                for line, old_b in zip(lines, old_bids):
+                lines_usr = value_usr.split("\n")
+                lines_bid = value_bid.split("\n")
+                if not lines_usr[-1]: lines_usr = lines_usr[:-1]
+                if not lines_bid[-1]: lines_bid = lines_bid[:-1]
+                updated_lines_usr = []
+                updated_lines_bid = []
+                for line_usr, line_bid, old_b in zip(lines_usr, lines_bid, old_bids):
                     if old_b.author in old_winning_bids.authors:
-                        line = line.replace('🏆', '')
+                        line_usr = line_usr.replace('🏆', '')
                         for new_b in new_bids:
                             if new_b.author == old_b.author:
-                                line = f"{line}, `{new_b.amount}`"
+                                line_bid = f"{line_bid}, `{new_b.amount}`"
                                 if new_b.author in new_winning_bids.authors:
-                                    line += "🏆"
-
-                    updated_lines.append(line)
-                value = "\n".join(updated_lines)
+                                    line_usr += f"🏆"
+                    updated_lines_usr.append(lines_usr)
+                    updated_lines_bid.append(lines_bid)
+                value_usr = "\n".join(updated_lines_usr)
+                value_bid = "\n".join(updated_lines_bid)
 
         new_embed = self.parent_modal.embed
-        new_embed.set_field_at(-1, name="Bids", value=value, inline=False)
+        new_embed.set_field_at(-3, name="Bids", value='', inline=False)
+        new_embed.set_field_at(-2, name="", value=value_usr, inline=True)
+        new_embed.set_field_at(-1, name="", value=value_bid, inline=True)
         await self.parent_view.message.edit(embed=new_embed)
 
 

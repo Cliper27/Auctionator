@@ -64,6 +64,8 @@ class AuctionModal(ui.Modal, title="Create Auction"):
             self.embed.add_field(name="URL", value=url, inline=False)
 
         self.embed.add_field(name='Bids', value='*No bids yet.*', inline=False)
+        self.embed.add_field(name='\u200B', value='', inline=True)
+        self.embed.add_field(name='\u200B', value='', inline=True)
 
         buttons_view = ButtonsView(self)
         await interaction.response.send_message(embed=self.embed, file=thumbnail_file, view=buttons_view)

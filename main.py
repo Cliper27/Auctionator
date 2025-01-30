@@ -86,6 +86,8 @@ async def on_ready() -> None:
 
 @bot.event
 async def on_message_delete(message) -> None:
+    if message.guild is None:
+        return
     gid = str(message.guild.id)
     if gid not in auctions:
         return
