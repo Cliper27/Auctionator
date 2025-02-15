@@ -98,12 +98,19 @@ async def on_message_delete(message) -> None:
 
 
 def main() -> None:
-    handler = RotatingFileHandler(filename='logs/auctionator.log',
-                                          encoding='utf-8',
-                                          mode='a',
-                                          maxBytes=5 * 1024 * 1024,
-                                          backupCount=2)
-    bot.run(token=TOKEN, log_handler=handler, log_level=logging.INFO, root_logger=True)
+    handler = RotatingFileHandler(
+        filename='logs/auctionator.log',
+        encoding='utf-8',
+        mode='a',
+        maxBytes=5 * 1024 * 1024,
+        backupCount=2
+    )
+    bot.run(
+        token=TOKEN,
+        log_handler=handler,
+        log_level=logging.INFO,
+        root_logger=True
+    )
 
 if __name__ == '__main__':
     main()
