@@ -1,3 +1,5 @@
+PRAGMA foreign_keys = ON;
+
 CREATE TABLE IF NOT EXISTS message (
     id INTEGER PRIMARY KEY,
     channel_id INTEGER NOT NULL,

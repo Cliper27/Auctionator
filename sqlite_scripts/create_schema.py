@@ -1,16 +1,18 @@
 import sqlite3
 
-conn = sqlite3.connect("../auctionator.db")
-cursor = conn.cursor()
+def main() -> None:
+    conn = sqlite3.connect("../auctionator.db")
+    cursor = conn.cursor()
 
-with open("schema.sql", "r") as schema_file:
-    schema_sql = schema_file.read()
+    with open("schema.sql", "r") as schema_file:
+        schema_sql = schema_file.read()
 
-# Execute schema SQL
-cursor.executescript(schema_sql)
-conn.commit()
+    cursor.executescript(schema_sql)
+    conn.commit()
 
-print("Database schema loaded successfully!")
+    print("Database schema loaded successfully!")
 
-# Close the connection
-conn.close()
+    conn.close()
+
+if __name__ == '__main__':
+    main()
