@@ -10,13 +10,34 @@ class Database:
     # TODO: SELECT methods (methods for retrieving info from db)
 
     @staticmethod
+    def _delete_author(cursor: sqlite3.Cursor, author_id: int):
+        cursor.execute("SELECT 1 FROM auction WHERE author_id = ? LIMIT 1;",
+                       (author_id,))
+        has_other_auctions = cursor.fetchone() is not None
+
+        cursor.execute("SELECT 1 FROM bid WHERE author_id = ? LIMIT 1;",
+                       (author_id,))
+        has_bids = cursor.fetchone() is not None
+
+        if not has_other_auctions and not has_bids:
+            cursor.execute("DELETE FROM author WHERE id = ?;",
+                           (author_id,))
+            print(f"Author {author_id} deleted successfully!")
+
+    @staticmethod
     def delete_auction_by_message_id(message_id: int):
         cursor = None
         try:
             cursor = Database.conn.cursor()
             cursor.execute("BEGIN TRANSACTION;")
+            cursor.execute("SELECT author_id FROM auction WHERE message_id = ?",
+                           (message_id,))
+            author_id = cursor.fetchone()[0]
+
             cursor.execute("DELETE FROM message WHERE id =  ? ;",
                            (message_id,))
+            Database._delete_author(cursor, author_id)
+
             Database.conn.commit()
             cursor.close()
             print("Auction deleted successfully!")
@@ -31,12 +52,18 @@ class Database:
         try:
             cursor = Database.conn.cursor()
             cursor.execute("BEGIN TRANSACTION;")
+            cursor.execute("SELECT author_id FROM auction WHERE id = ?",
+                           (auction_id,))
+            author_id = cursor.fetchone()[0]
+
             cursor.execute("""
                 DELETE FROM message
                 WHERE id = (
                     SELECT message_id FROM auction WHERE id = ?
                 );
             """, (auction_id,))
+            Database._delete_author(cursor, author_id)
+
             Database.conn.commit()
             cursor.close()
             print("Auction deleted successfully!")
