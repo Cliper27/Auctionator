@@ -7,8 +7,8 @@ from dotenv import load_dotenv
 from discord import Intents, Interaction, Attachment, Embed
 from discord.ext import commands
 
-from auction_lib import SelectAuctionTypeView, AuctionsList, ALLOWED_TYPES
-
+from auction_lib import SelectAuctionTypeView, ALLOWED_TYPES
+from sqlite_db import Database
 
 
 load_dotenv()
@@ -18,23 +18,14 @@ COMMAND_PREFIX: Final[str] = '/'
 intents: Intents = Intents.default()
 intents.message_content = True  # NOQA
 bot: commands.Bot = commands.Bot(command_prefix=COMMAND_PREFIX, intents=intents)
-auctions: dict[str, AuctionsList] = {}
 
 
 @bot.tree.command(name="create_auction",
                   description="Create a new auction.")
 async def create(interaction: Interaction, *, auction_name: str, image: Optional[Attachment]=None) -> None:
-    gid = str(interaction.guild.id)
-    if gid not in auctions:
-        auctions[gid] = AuctionsList()
-
-    if auction_name in auctions[gid].names:
-        await interaction.response.send_message("Auction already exists.", ephemeral=True)
-        return
     auction_generic_params = {'name' : auction_name,
                               'bot' : bot,
                               'author' : interaction.user,
-                              'auction_list' : auctions[gid],
                               'image' : image}
     select_auction_type_view = SelectAuctionTypeView(auction_generic_params)
     await interaction.response.send_message('Choose the type of auction:',
@@ -46,10 +37,14 @@ async def create(interaction: Interaction, *, auction_name: str, image: Optional
 @bot.tree.command(name="list_auctions",
                   description="List all currently open auctions.")
 async def list_(interaction: Interaction) -> None:
-    gid = str(interaction.guild.id)
-    if gid not in auctions:
-        auctions[gid] = AuctionsList()
-    await interaction.response.send_message(f'{auctions[gid]}', ephemeral=True)
+    result = Database.get_auctions_in_server(interaction.guild.id)
+    s = ''
+    for au in result:
+        msg_url = f"[{au['name']}]({au['message_url']})"
+        s += f"**{msg_url}** \t `{au['state']}`\n"
+    if not s:
+        s = '*There are no auctions at this moment.*'
+    await interaction.response.send_message(s, ephemeral=True)
 
 
 @bot.tree.command(name="help", description="Lists all available commands")
@@ -88,13 +83,7 @@ async def on_ready() -> None:
 async def on_message_delete(message) -> None:
     if message.guild is None:
         return
-    gid = str(message.guild.id)
-    if gid not in auctions:
-        return
-    if message not in auctions[gid].messages:
-        return
-    idx = auctions[gid].messages.index(message)
-    auctions[gid].delete_auction(auctions[gid].auctions[idx])
+    Database.delete_auction_by_message_id(message.id)
 
 
 def main() -> None:
@@ -112,5 +101,9 @@ def main() -> None:
         root_logger=True
     )
 
-if __name__ == '__main__':
-    main()
+if __name__ == '__main__': # TODO: Make bot persistent https://github.com/Rapptz/discord.py/blob/master/examples/views/persistent.py
+    try:
+        Database.connect("auctionator.db", check_same_thread=False)
+        main()
+    finally:
+        Database.close()

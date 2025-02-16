@@ -188,8 +188,7 @@ class ConfirmationView(View):
     @button(label="Yes, delete the auction!", style=ButtonStyle.success)
     async def yes_button(self, interaction: Interaction, button_: Button):
         if self.parent_view.message:
-            await self.parent_view.message.delete()
-            self.parent_modal.auction_list.delete_auction_by_name(self.parent_modal.name)
+            await self.parent_view.message.delete() # calls main.py on_message_delete
             await self.message.delete()
             await interaction.response.send_message(f"Auction **{self.parent_modal.name}** has been deleted!", ephemeral=False)
 
@@ -216,13 +215,13 @@ class AuctionControlButton(ui.Button):
             self.bid_button.disabled = False
             self.bid_button.style = ButtonStyle.success
             self.label = "End Auction"
-            self.parent_modal.auction_data.state = 'open'
+            self.parent_modal.auction_data.open()
             await interaction.response.send_message(f"Auction **{self.parent_modal.name}** has started!", ephemeral=False)
         else:
             self.bid_button.disabled = True
             self.bid_button.style = ButtonStyle.danger
             self.label = "Start Auction"
-            self.parent_modal.auction_data.state = 'closed'
+            self.parent_modal.auction_data.close()
             await interaction.response.send_message(f"Auction **{self.parent_modal.name}** has ended!", ephemeral=False)
 
         if self.parent_view.message:

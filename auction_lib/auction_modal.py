@@ -1,10 +1,10 @@
 from typing import Optional
 
-from discord import Interaction, ui, Embed, TextStyle, Attachment, File, ButtonStyle
+from discord import Interaction, ui, Embed, TextStyle, Attachment, File
 from discord.ext import commands
 
 from . import English
-from .auction_data import Auction, AuctionsList
+from .auction_data import Auction
 from .auction_types import Roll
 from .auction_buttons import ButtonsView
 
@@ -14,7 +14,6 @@ class AuctionModal(ui.Modal, title="Create Auction"):
                  bot: commands.Bot,
                  author: Interaction.user,
                  auction_type: str,
-                 auction_list: AuctionsList,
                  auction_params: dict = None,
                  image: Optional[Attachment]=None) -> None:
         super().__init__()
@@ -24,7 +23,6 @@ class AuctionModal(ui.Modal, title="Create Auction"):
         self.author = author
         self.auction_type = auction_type
         self.auction_params = auction_params
-        self.auction_list = auction_list
         self.auction_data = None
         self.thumbnail_image = 'gavel_icon.png'
         self.embed = None
@@ -74,5 +72,4 @@ class AuctionModal(ui.Modal, title="Create Auction"):
 
         self.auction_data = Auction(self.name, self.auction_type, self.auction_params, self.author, message, image, url,
                                     description)
-        self.auction_list.add_auction(self.auction_data)
 

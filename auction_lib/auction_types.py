@@ -5,13 +5,17 @@ from datetime import datetime
 
 from discord import Interaction
 
+from sqlite_db import Database
+
 @dataclass
 class Bid:
     author: Interaction.user
     amount: float | int
+    auction_id: int
 
     def __post_init__(self):
         self.timestamp: datetime = datetime.now()
+        Database.insert_bid(self, self.auction_id)
 
     def __str__(self):
         return f"{self.author.name}: {self.amount}"
@@ -38,6 +42,7 @@ class Bids(list):
 
 class GenericAuction:
     def __init__(self):
+        self.auction_id = None
         self.bids = Bids()
         self.winning_bids = Bids()
 
@@ -67,7 +72,7 @@ class Roll(GenericAuction):
         super().__init__()
 
     def bid(self, author: Interaction.user, amount: Any=None) -> Bid:
-        b = Bid(author=author, amount=random.randint(self.min_value, self.max_value))
+        b = Bid(author=author, amount=random.randint(self.min_value, self.max_value), auction_id=self.auction_id)
         self.bids.append(b)
         return b
 
@@ -95,7 +100,7 @@ class English(GenericAuction):
                 return
             if amount < (self.winner.amount + self.min_bid_increment):
                 return
-        b = Bid(author=author, amount=amount)
+        b = Bid(author=author, amount=amount, auction_id=self.auction_id)
         self.winner = b
         self.bids.append(b)
         return b

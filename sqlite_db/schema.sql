@@ -1,9 +1,8 @@
-PRAGMA foreign_keys = ON;
-
 CREATE TABLE IF NOT EXISTS message (
     id INTEGER PRIMARY KEY,
     channel_id INTEGER NOT NULL,
-    server_id INTEGER NOT NULL
+    server_id INTEGER NOT NULL,
+    url TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS author (
