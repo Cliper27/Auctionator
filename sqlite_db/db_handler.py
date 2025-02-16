@@ -1,8 +1,8 @@
 import sqlite3
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from .auction_data import Auction
-    from .auction_types import Bid
+    from ..auction_lib.auction_data import Auction
+    from ..auction_lib.auction_types import Bid
 
 class Database:
     conn: sqlite3.Connection
@@ -10,19 +10,12 @@ class Database:
     # TODO: SELECT methods (methods for retrieving info from db)
 
     @staticmethod
-    def _delete_author(cursor: sqlite3.Cursor, author_id: int):
-        cursor.execute("SELECT 1 FROM auction WHERE author_id = ? LIMIT 1;",
-                       (author_id,))
-        has_other_auctions = cursor.fetchone() is not None
+    def connect(db: str) -> None:
+        Database.conn = sqlite3.connect(db)
 
-        cursor.execute("SELECT 1 FROM bid WHERE author_id = ? LIMIT 1;",
-                       (author_id,))
-        has_bids = cursor.fetchone() is not None
-
-        if not has_other_auctions and not has_bids:
-            cursor.execute("DELETE FROM author WHERE id = ?;",
-                           (author_id,))
-            print(f"Author {author_id} deleted successfully!")
+    @staticmethod
+    def close() -> None:
+        Database.conn.close()
 
     @staticmethod
     def delete_auction_by_message_id(message_id: int):
@@ -32,7 +25,12 @@ class Database:
             cursor.execute("BEGIN TRANSACTION;")
             cursor.execute("SELECT author_id FROM auction WHERE message_id = ?",
                            (message_id,))
-            author_id = cursor.fetchone()[0]
+
+            if not (author_id := cursor.fetchone()):
+                print(f"Could not delete auction. Message id {message_id} does not exist in Database.")
+                cursor.close()
+                return
+            author_id = author_id[0]
 
             cursor.execute("DELETE FROM message WHERE id =  ? ;",
                            (message_id,))
@@ -54,7 +52,11 @@ class Database:
             cursor.execute("BEGIN TRANSACTION;")
             cursor.execute("SELECT author_id FROM auction WHERE id = ?",
                            (auction_id,))
-            author_id = cursor.fetchone()[0]
+            if not (author_id := cursor.fetchone()):
+                print(f"Could not delete auction. Auction id {auction_id} does not exist in Database.")
+                cursor.close()
+                return
+            author_id = author_id[0]
 
             cursor.execute("""
                 DELETE FROM message
@@ -117,6 +119,22 @@ class Database:
             if cursor: cursor.close()
             print(f"Error submitting bid: {e}")
         return bid_id
+
+    @staticmethod
+    def _delete_author(cursor: sqlite3.Cursor, author_id: int):
+        cursor.execute("SELECT 1 FROM auction WHERE author_id = ? LIMIT 1;",
+                       (author_id,))
+        has_other_auctions = cursor.fetchone() is not None
+
+        cursor.execute("SELECT 1 FROM bid WHERE author_id = ? LIMIT 1;",
+                       (author_id,))
+        has_bids = cursor.fetchone() is not None
+
+        if not has_other_auctions and not has_bids:
+            cursor.execute("DELETE FROM author WHERE id = ?;",
+                           (author_id,))
+            print(f"Author {author_id} deleted successfully!")
+
 
     @staticmethod
     def _insert_into_bid(cursor: sqlite3.Cursor, bid: 'Bid', auction_id: int) -> dict:
