@@ -27,6 +27,8 @@ class Auction:
         if self.auction_type_name.lower() == 'english':
             self.auction = English(**self.auction_params)
 
+        self.message_url = f"[{self.name}](https://discord.com/channels/{self.message.guild.id}/{self.message.channel.id}/{self.message.id})"
+
 
     def __str__(self):
         return (
@@ -85,7 +87,7 @@ class AuctionsList:
     def __str__(self):
         s = ''
         for au in self.auctions:
-            s += f'**{au.name}** \t `{au.state}`\n'
+            s += f'**{au.message_url}** \t `{au.state}`\n'
         if not s:
             s = '*There are no auctions at this moment.*'
         return s
