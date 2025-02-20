@@ -15,7 +15,7 @@ class Bid:
 
     def __post_init__(self):
         self.timestamp: datetime = datetime.now()
-        Database.insert_bid(self, self.auction_id)
+        Database.insert_bid(self.author.id, self.author.name, self.amount, self.auction_id)
 
     def __str__(self):
         return f"{self.author.name}: {self.amount}"

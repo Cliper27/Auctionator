@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS bid (
     author_id INTEGER NOT NULL,
     amount REAL NOT NULL,
     auction_id INTEGER NOT NULL,
+    tie_breaker INTEGER NOT NULL CHECK (tie_breaker IN (0, 1)),
     FOREIGN KEY (auction_id) REFERENCES auction(id) ON DELETE CASCADE,
     FOREIGN KEY (author_id) REFERENCES author(id) ON DELETE RESTRICT
 );

@@ -1,59 +1,64 @@
+import random
+
 from discord import ui, ButtonStyle, Interaction, Embed
 from discord.ui import View, Button, button, Modal, TextInput
 
+from .auction_data import Bid
+from sqlite_db import Database
 
 class ButtonsView(ui.View):
-    def __init__(self, parent_modal, message=None):
-        super().__init__()
+    def __init__(self, message=None):
+        super().__init__(timeout=None)
         self.message = message
-        bid_button = BidButton(parent_modal, self)
-        self.add_item(bid_button)
-        break_tie_button = BreakTieButton(parent_modal, self)
-        self.add_item(break_tie_button)
-        self.add_item(AuctionControlButton(parent_modal, bid_button, break_tie_button, self))
-        self.add_item(DeleteButton(parent_modal, self))
+        self.add_item(BidButton())
+        self.add_item(BreakTieButton())
+        self.add_item(AuctionControlButton())
+        self.add_item(DeleteButton())
 
 class BidButton(ui.Button):
-    def __init__(self, parent_modal, parent_view):
-        super().__init__(label="Bid", style=ButtonStyle.danger, disabled=True)
-        self.parent_modal = parent_modal
-        self.parent_view = parent_view
+    def __init__(self):
+        super().__init__(label="Bid", style=ButtonStyle.danger, disabled=True, custom_id="bid_button")
 
     async def callback(self, interaction: Interaction):
-        auction_type = self.parent_modal.auction_data.auction_type_name.lower()
+        auction_data = Database.get_auction_by_message_id(interaction.message.id)
+        auction_type = auction_data["auction"]["type"]
+        auction_id = auction_data["auction"]["id"]
+        auction_params = auction_data[f"{auction_type}_params"]
+        bid_authors = set([b["author_id"] for b in auction_data["bids"]])
+
         if auction_type == 'roll':
-            if interaction.user.name in self.parent_modal.auction_data.auction.bids.authors:
+            if interaction.user.id in bid_authors:
                 await interaction.response.send_message("This auction only accepts one bid per player... "
                                                         "and you already submitted yours!", ephemeral=True)
                 return
 
             await interaction.response.defer()
 
-            self.parent_modal.auction_data.auction.bid(interaction.user)
-            bids = self.parent_modal.auction_data.auction.bids
-            winning_bids = self.parent_modal.auction_data.auction.get_winning_bids(bids)
+            bid = Bid(interaction.user, random.randint(auction_params["min_value"], auction_params["max_value"]), auction_id)
+            bids = auction_data["bids"] + [{"amount": bid.amount, "author_id": bid.author.id}]
+            highest_amount = max([b["amount"] for b in bids])
+            winning_amounts = [b["amount"] for b in bids if b["amount"] == highest_amount]
             value_usr, value_bid = '', ''
             for b in bids:
-                if b in winning_bids:
-                    value_usr += f'<@{b.author.id}> 🏆\n'
-                    value_bid += f'`{b.amount}`\n'
+                if b["amount"] in winning_amounts:
+                    value_usr += f'<@{b["author_id"]}> 🏆\n'
+                    value_bid += f'`{int(b["amount"])}`\n'
                 else:
-                    value_usr += f'<@{b.author.id}>\n'
-                    value_bid += f'`{b.amount}`\n'
+                    value_usr += f'<@{b["author_id"]}>\n'
+                    value_bid += f'`{int(b["amount"])}`\n'
 
-            new_embed = self.parent_modal.embed
+            new_embed = interaction.message.embeds[0]
             new_embed.set_field_at(-3, name="Bids", value='', inline=False)
             new_embed.set_field_at(-2, name="", value=value_usr, inline=True)
             new_embed.set_field_at(-1, name="", value=value_bid, inline=True)
-            await self.parent_view.message.edit(embed=new_embed)
+            await interaction.message.edit(embed=new_embed, attachments=[])
         elif auction_type == 'english':
-            await interaction.response.send_modal(EnglishBidAmountModal(self.parent_modal, self.parent_view))
+            await interaction.response.send_modal(EnglishBidAmountModal(auction_data))
 
 class EnglishBidAmountModal(Modal, title="Bid amount"):
-    def __init__(self, parent_modal, parent_view):
+    def __init__(self, auction_data):
         super().__init__()
-        self.parent_modal = parent_modal
-        self.parent_view = parent_view
+        self.auction_data = auction_data
         self.bid_amount = 0
         self.bid_amount_ti = TextInput(
             label="Bid amount",
@@ -67,19 +72,20 @@ class EnglishBidAmountModal(Modal, title="Bid amount"):
         if self.bid_amount <= 0:
             await interaction.response.send_message("Error: Bid amount must be greater than 0.", ephemeral=True)
             return
-        min_bid_increment = self.parent_modal.auction_data.auction.min_bid_increment
-        if self.parent_modal.auction_data.auction.winner is None:
-            winner_amount = 0
+        auction_type = self.auction_data["auction"]["type"]
+        min_bid_increment = self.auction_data[f"{auction_type}_params"]["min_bid_increment"]
+        if not self.auction_data["bids"]:
+            highest_amount = 0
         else:
-            winner_amount = self.parent_modal.auction_data.auction.winner.amount
-        if self.bid_amount <= winner_amount:
+            highest_amount = max([b["amount"] for b in self.auction_data["bids"]])
+        if self.bid_amount <= highest_amount:
             await interaction.response.send_message(f"Error: Bid amount must be greater than the previous.", ephemeral=True)
             return
-        if self.bid_amount < (winner_amount + min_bid_increment):
+        if self.bid_amount < (highest_amount + min_bid_increment):
             await interaction.response.send_message(f"Error: The minimum bidding increment is {min_bid_increment}.", ephemeral=True)
             return
 
-        submit_bid_button_view = SubmitAmountButtonView(self.parent_modal, self.parent_view, self.bid_amount)
+        submit_bid_button_view = SubmitAmountButtonView(interaction, self.bid_amount, self.auction_data)
         await interaction.response.send_message(
             "",
             view=submit_bid_button_view,
@@ -89,52 +95,77 @@ class EnglishBidAmountModal(Modal, title="Bid amount"):
         submit_bid_button_view.message = message
 
 class SubmitAmountButtonView(View):
-    def __init__(self, parent_modal, parent_view, bid_amount, message=None):
+    def __init__(self, prev_interaction, bid_amount, auction_data, message=None):
         super().__init__()
-        self.parent_modal = parent_modal
-        self.parent_view = parent_view
+        self.prev_interaction = prev_interaction
         self.bid_amount = bid_amount
         self.message = message
+        self.auction_data = auction_data
 
     @button(label="Submit", style=ButtonStyle.success)
     async def submit_button(self, interaction: Interaction, button_: Button):
-        self.parent_modal.auction_data.auction.bid(interaction.user, self.bid_amount)
-        bids = sorted(self.parent_modal.auction_data.auction.bids, key=lambda x: x.amount, reverse=True)
+        bid = Bid(interaction.user, self.bid_amount, self.auction_data["auction"]["id"])
+        bids = self.auction_data["bids"] + [{"amount": bid.amount, "author_id": bid.author.id}]
+        bids = sorted(bids, key=lambda x: x["amount"], reverse=True)
         value_usr, value_bid = '', ''
         for i, b in enumerate(bids):
-            a = int(b.amount) if b.amount.is_integer() else b.amount
+            a = int(b["amount"]) if b["amount"].is_integer() else b["amount"]
             if i==0:
-                value_usr += f'<@{b.author.id}> 🏆\n'
+                value_usr += f'<@{b["author_id"]}> 🏆\n'
                 value_bid += f'`{a}`\n'
             else:
-                value_usr += f'<@{b.author.id}>\n'
+                value_usr += f'<@{b["author_id"]}>\n'
                 value_bid += f'`{a}`\n'
 
-        new_embed = self.parent_modal.embed
+        new_embed = self.prev_interaction.message.embeds[0]
         new_embed.set_field_at(-3, name="Bids", value='', inline=False)
         new_embed.set_field_at(-2, name="", value=value_usr, inline=True)
         new_embed.set_field_at(-1, name="", value=value_bid, inline=True)
-        await self.parent_view.message.edit(embed=new_embed)
+        await self.prev_interaction.message.edit(embed=new_embed, attachments=[])
         await self.message.delete()
 
 class BreakTieButton(ui.Button):
-    def __init__(self, parent_modal, parent_view):
-        super().__init__(label="Break tie", style=ButtonStyle.primary, disabled=True)
-        self.parent_modal = parent_modal
-        self.parent_view = parent_view
+    def __init__(self):
+        super().__init__(label="Break tie", style=ButtonStyle.primary, disabled=True, custom_id="break_tie_button")
 
     async def callback(self, interaction: Interaction):
-        auction_type = self.parent_modal.auction_data.auction_type_name.lower()
+        auction_data = Database.get_auction_by_message_id(interaction.message.id)
+        auction_type = auction_data["auction"]["type"]
+        auction_id = auction_data["auction"]["id"]
+        auction_params = auction_data[f"{auction_type}_params"]
 
         await interaction.response.defer()
 
-        value_usr = self.parent_modal.embed.fields[-2].value
-        value_bid = self.parent_modal.embed.fields[-1].value
+        new_embed = interaction.message.embeds[0]
+        value_usr = new_embed.fields[-2].value
+        value_bid = new_embed.fields[-1].value
         if auction_type == 'roll':
-            old_bids = self.parent_modal.auction_data.auction.bids
-            old_winning_bids = self.parent_modal.auction_data.auction.winning_bids
+            old_bids = auction_data["bids"]
+            tie_breakers = [b["tie_breaker"] for b in old_bids]
+            if not all(x == 0 for x in tie_breakers):
+                old_bids = [b for b in old_bids if b["tie_breaker"] == 1]
+            highest_amount = max([b["amount"] for b in old_bids])
+            old_winning_bids = [b for b in old_bids if b["amount"] == highest_amount]
+            old_winning_bids_authors = [b["author_id"] for b in old_winning_bids if b["amount"] == highest_amount]
             if len(old_winning_bids) >= 2:
-                new_winning_bids, new_bids = self.parent_modal.auction_data.auction.break_tie()
+                new_bids = []
+                for b in old_winning_bids:
+                    new_amount = random.randint(auction_params["min_value"], auction_params["max_value"])
+                    bid_id = Database.insert_bid(
+                        b["author_id"],
+                        Database.get_author_name(b["author_id"]),
+                        new_amount,
+                        auction_id,
+                        tie_breaker=1
+                    )
+                    new_bids.append({"author_id": b["author_id"],
+                                     "amount": new_amount,
+                                     "id": bid_id,
+                                     "auction_id": auction_id})
+                highest_amount = max([b["amount"] for b in new_bids])
+                new_winning_bids = [b for b in new_bids if b["amount"] == highest_amount]
+                new_winning_bids_authors = [b["author_id"] for b in new_winning_bids if b["amount"] == highest_amount]
+
                 lines_usr = value_usr.split("\n")
                 lines_bid = value_bid.split("\n")
                 if not lines_usr[-1]: lines_usr = lines_usr[:-1]
@@ -142,55 +173,55 @@ class BreakTieButton(ui.Button):
                 updated_lines_usr = []
                 updated_lines_bid = []
                 for line_usr, line_bid, old_b in zip(lines_usr, lines_bid, old_bids):
-                    if old_b.author in old_winning_bids.authors:
+                    if old_b["author_id"] in old_winning_bids_authors:
                         line_usr = line_usr.replace('🏆', '')
                         for new_b in new_bids:
-                            if new_b.author == old_b.author:
-                                line_bid = f"{line_bid}, `{new_b.amount}`"
-                                if new_b.author in new_winning_bids.authors:
+                            if new_b["author_id"] == old_b["author_id"]:
+                                line_bid = f"{line_bid}, `{int(new_b['amount'])}`"
+                                if new_b["author_id"] in new_winning_bids_authors:
                                     line_usr += f"🏆"
-                    updated_lines_usr.append(lines_usr)
-                    updated_lines_bid.append(lines_bid)
+                    updated_lines_usr.append(line_usr)
+                    updated_lines_bid.append(line_bid)
                 value_usr = "\n".join(updated_lines_usr)
                 value_bid = "\n".join(updated_lines_bid)
 
-        new_embed = self.parent_modal.embed
         new_embed.set_field_at(-3, name="Bids", value='', inline=False)
         new_embed.set_field_at(-2, name="", value=value_usr, inline=True)
         new_embed.set_field_at(-1, name="", value=value_bid, inline=True)
-        await self.parent_view.message.edit(embed=new_embed)
+        await interaction.message.edit(embed=new_embed, attachments=[])
 
 
 class DeleteButton(ui.Button):
-    def __init__(self, parent_modal, parent_view):
-        super().__init__(label="Delete Auction", style=ButtonStyle.secondary)
-        self.parent_modal = parent_modal
-        self.parent_view = parent_view
+    def __init__(self):
+        super().__init__(label="Delete Auction", style=ButtonStyle.secondary, custom_id="delete_button")
 
     async def callback(self, interaction: Interaction):
-        if not interaction.user.id == self.parent_modal.author.id:
+        auction_data = Database.get_auction_by_message_id(interaction.message.id)
+        auction_name = auction_data["auction"]["name"]
+        author_id = auction_data["auction"]["author_id"]
+        if not interaction.user.id == author_id:
             await interaction.response.send_message("You are not authorized to delete this auction!", ephemeral=True)
             return
 
-        confirm_view = ConfirmationView(self.parent_modal, self.parent_view)
+        confirm_view = ConfirmationView(auction_name, self.view)
         await interaction.response.send_message(
             "This will permanently delete the auction. Are you sure?", view=confirm_view, ephemeral=True)
         message = await interaction.original_response()
         confirm_view.message = message
 
 class ConfirmationView(View):
-    def __init__(self, parent_modal, parent_view, message=None):
+    def __init__(self, auction_name, parent_view, message=None):
         super().__init__()
         self.message = message
-        self.parent_modal = parent_modal
         self.parent_view = parent_view
+        self.auction_name = auction_name
 
     @button(label="Yes, delete the auction!", style=ButtonStyle.success)
     async def yes_button(self, interaction: Interaction, button_: Button):
         if self.parent_view.message:
             await self.parent_view.message.delete() # calls main.py on_message_delete
             await self.message.delete()
-            await interaction.response.send_message(f"Auction **{self.parent_modal.name}** has been deleted!", ephemeral=False)
+            await interaction.response.send_message(f"Auction **{self.auction_name}** has been deleted!", ephemeral=False)
 
     @button(label="No, not yet!", style=ButtonStyle.danger)
     async def no_button(self, interaction: Interaction, button_: Button):
@@ -198,31 +229,42 @@ class ConfirmationView(View):
 
 
 class AuctionControlButton(ui.Button):
-    def __init__(self, parent_modal, bid_button, break_tie_button, parent_view):
-        super().__init__(label="Start Auction", style=ButtonStyle.primary)
-        self.parent_modal = parent_modal
-        self.bid_button = bid_button
-        self.break_tie_button = break_tie_button
-        self.parent_view = parent_view
+    def __init__(self):
+        super().__init__(label="Start Auction", style=ButtonStyle.primary, custom_id="auction_control_button")
 
     async def callback(self, interaction: Interaction):
-        if not interaction.user.id == self.parent_modal.author.id:
+        auction_data = Database.get_auction_by_message_id(interaction.message.id)
+        auction_id = auction_data["auction"]["id"]
+        author_id = auction_data["auction"]["author_id"]
+        auction_type = auction_data["auction"]["type"]
+        auction_name = auction_data["auction"]["name"]
+
+        if not interaction.user.id == author_id:
             await interaction.response.send_message("You are not authorized to control this auction!", ephemeral=True)
             return
 
-        self.break_tie_button.disabled = False if self.parent_modal.auction_data.auction_type_name.lower() == 'roll' else True
-        if self.bid_button.disabled:
-            self.bid_button.disabled = False
-            self.bid_button.style = ButtonStyle.success
-            self.label = "End Auction"
-            self.parent_modal.auction_data.open()
-            await interaction.response.send_message(f"Auction **{self.parent_modal.name}** has started!", ephemeral=False)
-        else:
-            self.bid_button.disabled = True
-            self.bid_button.style = ButtonStyle.danger
-            self.label = "Start Auction"
-            self.parent_modal.auction_data.close()
-            await interaction.response.send_message(f"Auction **{self.parent_modal.name}** has ended!", ephemeral=False)
+        break_tie_button = None
+        bid_button = None
+        for child in self.view.children:
+            if child.custom_id == "break_tie_button":
+                break_tie_button = child
+            if child.custom_id == "bid_button":
+                bid_button = child
 
-        if self.parent_view.message:
-            await self.parent_view.message.edit(view=self.parent_view)
+        if break_tie_button and bid_button:
+            break_tie_button.disabled = False if auction_type == 'roll' else True
+            if bid_button.disabled:
+                bid_button.disabled = False
+                bid_button.style = ButtonStyle.success
+                self.label = "End Auction"
+                Database.open_auction(auction_id)
+                await interaction.response.send_message(f"Auction **{auction_name}** has started!", ephemeral=False)
+            else:
+                bid_button.disabled = True
+                bid_button.style = ButtonStyle.danger
+                self.label = "Start Auction"
+                Database.close_auction(auction_id)
+                await interaction.response.send_message(f"Auction **{auction_name}** has ended!", ephemeral=False)
+
+            if self.view.message:
+                await self.view.message.edit(view=self.view)
