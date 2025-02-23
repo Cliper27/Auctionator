@@ -150,7 +150,7 @@ class Database:
                 return messages
             message_ids = [m["id"] for m in messages]
             message_urls = [m["url"] for m in messages]
-            cursor.execute(f"SELECT * FROM auction WHERE message_id IN ({", ".join(["?"] * len(message_ids))});",
+            cursor.execute(f"SELECT * FROM auction WHERE message_id IN ({', '.join(['?'] * len(message_ids))});",
                            message_ids)
             auctions = [dict(row)|{"message_url": m_url} for row, m_url in zip(cursor.fetchall(), message_urls)]
             Database.conn.commit()
@@ -180,7 +180,7 @@ class Database:
 
             Database.conn.commit()
             cursor.close()
-            print(f"Auction {data["id"]} deleted successfully!")
+            print(f"Auction {data['id']} deleted successfully!")
         except sqlite3.Error as e:
             Database.conn.rollback()
             if cursor: cursor.close()

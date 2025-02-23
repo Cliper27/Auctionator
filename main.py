@@ -101,7 +101,7 @@ async def on_ready() -> None:
                 bot.add_view(buttons_view)  # Register the view globally
 
             except NotFound:
-                print(f"Message {m["id"]} not found, auction might be lost.")
+                print(f"Message {m['id']} not found, auction might be lost.")
 
     print("Views restored after bot restart!")
 
