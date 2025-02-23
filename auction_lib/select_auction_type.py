@@ -30,21 +30,29 @@ class EnglishParametersModal(Modal, title="English Auction Parameters"):
     def __init__(self, parent_view):
         super().__init__()
         self.parent_view = parent_view
+        self.starting_price = TextInput(
+            label="Starting Price",
+            placeholder="Enter the starting price",
+            default='0',
+            required=True
+        )
         self.min_bid_increment = TextInput(
             label="Minimum bidding increment",
             placeholder="Enter the minimum bidding increment",
             default='0',
             required=True
         )
+        self.add_item(self.starting_price)
         self.add_item(self.min_bid_increment)
 
     async def on_submit(self, interaction: Interaction):
-        min_bid_increment = int(self.min_bid_increment.value)
+        min_bid_increment = float(self.min_bid_increment.value)
+        starting_price = float(self.starting_price.value)
         if min_bid_increment < 0:
             await interaction.response.send_message("Error: Minimum bidding increment must be equal or greater than 0.", ephemeral=True)
             return
         self.parent_view.auction_generic_params['auction_type'] = self.parent_view.selected_auction_type
-        self.parent_view.auction_generic_params['auction_params'] = {"min_bid_increment": min_bid_increment}
+        self.parent_view.auction_generic_params['auction_params'] = {"min_bid_increment": min_bid_increment, "starting_price": starting_price}
 
         intermediate_button_view = IntermediateButtonView(self.parent_view)
         await interaction.response.send_message(

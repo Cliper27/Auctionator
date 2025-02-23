@@ -65,10 +65,16 @@ class EnglishBidAmountModal(Modal, title="Bid amount"):
             return
         auction_type = self.auction_data["auction"]["type"]
         min_bid_increment = self.auction_data[f"{auction_type}_params"]["min_bid_increment"]
+        starting_price = self.auction_data[f"{auction_type}_params"]["starting_price"]
         if not self.auction_data["bids"]:
             highest_amount = 0
+            if self.bid_amount < starting_price:
+                await interaction.response.send_message(f"Error: Bid amount must be greater or equal than the starting price.",
+                                                        ephemeral=True)
+                return
         else:
             highest_amount = max([b["amount"] for b in self.auction_data["bids"]])
+
         if self.bid_amount <= highest_amount:
             await interaction.response.send_message(f"Error: Bid amount must be greater than the previous.", ephemeral=True)
             return

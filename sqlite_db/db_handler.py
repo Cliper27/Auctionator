@@ -364,11 +364,12 @@ class Database:
         if auction.auction_type_name == "english":
             param_values = {
                 "auction_id": auction_id,
-                "min_bid_increment": auction.auction.min_bid_increment
+                "min_bid_increment": auction.auction.min_bid_increment,
+                "starting_price": auction.auction.starting_price
             }
             cursor.execute(
-                "INSERT INTO english_params (auction_id, min_bid_increment) "
-                "VALUES (:auction_id, :min_bid_increment);",
+                "INSERT INTO english_params (auction_id, min_bid_increment, starting_price) "
+                "VALUES (:auction_id, :min_bid_increment, :starting_price);",
                 param_values
             )
         elif auction.auction_type_name == "roll":

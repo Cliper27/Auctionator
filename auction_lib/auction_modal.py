@@ -54,7 +54,8 @@ class AuctionModal(ui.Modal, title="Create Auction"):
                             inline=False)
         elif self.auction_type == 'english':
             self.embed.add_field(name=f"{self.auction_type} (increment of {self.auction_params['min_bid_increment']})",
-                            value=English.description.replace('min_bid_increment', f"{self.auction_params['min_bid_increment']}"),
+                            value=English.description.replace('min_bid_increment', f"{self.auction_params['min_bid_increment']}") +
+                                 f"\nStarting price: {self.auction_params['starting_price']}",
                             inline=False)
         if image:
             self.embed.set_image(url=self.image.url)

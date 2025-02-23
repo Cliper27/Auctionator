@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS roll_params (
 
 CREATE TABLE IF NOT EXISTS english_params (
     auction_id INTEGER NOT NULL UNIQUE,
-    min_bid_increment INTEGER NOT NULL CHECK (min_bid_increment >= 0),
+    min_bid_increment REAL NOT NULL CHECK (min_bid_increment >= 0),
+    starting_price REAL NOT NULL CHECK (starting_price >= 0),
     FOREIGN KEY (auction_id) REFERENCES auction(id) ON DELETE CASCADE
 );

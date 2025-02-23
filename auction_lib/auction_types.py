@@ -88,7 +88,8 @@ class Roll(GenericAuction):
 class English(GenericAuction):
     description: ClassVar[str] = ("Open ascending price auction. A minimum bidding increment can be set."
                                   "The highest bid wins.\n") # max 100 chars before '\n'
-    min_bid_increment: int=0
+    min_bid_increment: float=0.0
+    starting_price: float=0.0
 
     def __post_init__(self):
         super().__init__()
