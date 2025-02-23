@@ -15,7 +15,7 @@ from sqlite_db import Database
 load_dotenv()
 TOKEN: Final[str] = os.getenv('DISCORD_TOKEN')
 COMMAND_PREFIX: Final[str] = '/'
-VERSION = "1.1"
+VERSION = "1.2"
 
 intents: Intents = Intents.default()
 intents.message_content = True  # NOQA
