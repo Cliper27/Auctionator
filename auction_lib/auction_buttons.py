@@ -1,23 +1,14 @@
 import random
 
-from discord import ui, ButtonStyle, Interaction, Embed
+from discord import ui, ButtonStyle, Interaction, Message, NotFound
 from discord.ui import View, Button, button, Modal, TextInput
 
 from .auction_data import Bid
 from sqlite_db import Database
 
-class ButtonsView(ui.View):
-    def __init__(self, message=None):
-        super().__init__(timeout=None)
-        self.message = message
-        self.add_item(BidButton())
-        self.add_item(BreakTieButton())
-        self.add_item(AuctionControlButton())
-        self.add_item(DeleteButton())
-
 class BidButton(ui.Button):
-    def __init__(self):
-        super().__init__(label="Bid", style=ButtonStyle.danger, disabled=True, custom_id="bid_button")
+    def __init__(self, custom_id=None):
+        super().__init__(label="Bid", style=ButtonStyle.danger, disabled=True, custom_id=custom_id)
 
     async def callback(self, interaction: Interaction):
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
@@ -125,8 +116,8 @@ class SubmitAmountButtonView(View):
         await self.message.delete()
 
 class BreakTieButton(ui.Button):
-    def __init__(self):
-        super().__init__(label="Break tie", style=ButtonStyle.primary, disabled=True, custom_id="break_tie_button")
+    def __init__(self, custom_id=None):
+        super().__init__(label="Break tie", style=ButtonStyle.primary, disabled=True, custom_id=custom_id)
 
     async def callback(self, interaction: Interaction):
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
@@ -192,36 +183,40 @@ class BreakTieButton(ui.Button):
 
 
 class DeleteButton(ui.Button):
-    def __init__(self):
-        super().__init__(label="Delete Auction", style=ButtonStyle.secondary, custom_id="delete_button")
+    def __init__(self, custom_id=None):
+        super().__init__(label="Delete Auction", style=ButtonStyle.secondary, custom_id=custom_id)
 
     async def callback(self, interaction: Interaction):
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
-        auction_name = auction_data["auction"]["name"]
         author_id = auction_data["auction"]["author_id"]
         if not interaction.user.id == author_id:
             await interaction.response.send_message("You are not authorized to delete this auction!", ephemeral=True)
             return
 
-        confirm_view = ConfirmationView(auction_name, self.view)
+        confirm_view = ConfirmationView(auction_data)
         await interaction.response.send_message(
             "This will permanently delete the auction. Are you sure?", view=confirm_view, ephemeral=True)
         message = await interaction.original_response()
         confirm_view.message = message
 
 class ConfirmationView(View):
-    def __init__(self, auction_name, parent_view, message=None):
+    def __init__(self, auction_data, message=None):
         super().__init__()
         self.message = message
-        self.parent_view = parent_view
-        self.auction_name = auction_name
+        self.auction_data = auction_data
 
     @button(label="Yes, delete the auction!", style=ButtonStyle.success)
     async def yes_button(self, interaction: Interaction, button_: Button):
-        if self.parent_view.message:
-            await self.parent_view.message.delete() # calls main.py on_message_delete
-            await self.message.delete()
-            await interaction.response.send_message(f"Auction **{self.auction_name}** has been deleted!", ephemeral=False)
+        message_id = self.auction_data["auction"]["message_id"]
+        channel = interaction.channel
+        try:
+            message = await channel.fetch_message(message_id)
+            Database.delete_auction_by_message_id(message_id)
+            await message.delete()
+            await interaction.response.send_message(f"Auction **{self.auction_data['auction']['name']}** has been deleted!", ephemeral=False)
+        except NotFound as e:
+            print("Auction message not found!")
+            print(e)
 
     @button(label="No, not yet!", style=ButtonStyle.danger)
     async def no_button(self, interaction: Interaction, button_: Button):
@@ -229,8 +224,8 @@ class ConfirmationView(View):
 
 
 class AuctionControlButton(ui.Button):
-    def __init__(self):
-        super().__init__(label="Start Auction", style=ButtonStyle.primary, custom_id="auction_control_button")
+    def __init__(self, custom_id=None):
+        super().__init__(label="Start Auction", style=ButtonStyle.primary, custom_id=custom_id)
 
     async def callback(self, interaction: Interaction):
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
@@ -246,9 +241,9 @@ class AuctionControlButton(ui.Button):
         break_tie_button = None
         bid_button = None
         for child in self.view.children:
-            if child.custom_id == "break_tie_button":
+            if "break_tie_button" in child.custom_id:
                 break_tie_button = child
-            if child.custom_id == "bid_button":
+            if "bid_button" in child.custom_id:
                 bid_button = child
 
         if break_tie_button and bid_button:
@@ -266,5 +261,4 @@ class AuctionControlButton(ui.Button):
                 Database.close_auction(auction_id)
                 await interaction.response.send_message(f"Auction **{auction_name}** has ended!", ephemeral=False)
 
-            if self.view.message:
-                await self.view.message.edit(view=self.view)
+            await interaction.message.edit(view=self.view)

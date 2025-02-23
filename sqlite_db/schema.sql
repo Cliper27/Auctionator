@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS author (
 
 CREATE TABLE IF NOT EXISTS auction (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    message_id INTEGER NOT NULL UNIQUE,
+    message_id INTEGER UNIQUE,
     name TEXT NOT NULL,
     state TEXT NOT NULL DEFAULT "closed" CHECK (state in ("closed", "open")),
     author_id INTEGER NOT NULL,

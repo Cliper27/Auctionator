@@ -12,7 +12,7 @@ class Auction:
     auction_type_name: str
     auction_params: dict
     author: Interaction.user
-    message: Message
+    message_: Message = None
     image: Optional[Attachment] = None
     url: Optional[str] = None
     description: Optional[str] = None
@@ -28,11 +28,22 @@ class Auction:
         if self.auction_type_name.lower() == 'english':
             self.auction = English(**self.auction_params)
 
-        self.message_url = f"https://discord.com/channels/{self.message.guild.id}/{self.message.channel.id}/{self.message.id}"
+        if self.message_:
+            self.message_url = f"https://discord.com/channels/{self.message_.guild.id}/{self.message_.channel.id}/{self.message_.id}"
+        else:
+            self.message_url = None
 
-        Database.insert_auction(self)
-        self.auction.auction_id = Database.get_auction_id_from_message_id(self.message.id)
-        test = 1
+        self.auction.auction_id = Database.insert_auction(self)
+
+    @property
+    def message(self):
+        return self.message_
+
+    @message.setter
+    def message(self, message):
+        self.message_ = message
+        self.message_url = f"https://discord.com/channels/{self.message_.guild.id}/{self.message_.channel.id}/{self.message_.id}"
+        Database.insert_message(self)
 
     def __str__(self):
         return (

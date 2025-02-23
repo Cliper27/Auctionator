@@ -4,16 +4,18 @@ from logging.handlers import RotatingFileHandler
 from typing import Final, Optional
 
 from dotenv import load_dotenv
-from discord import Intents, Interaction, Attachment, Embed
+from discord import Intents, Interaction, Attachment, Embed, NotFound, ui
 from discord.ext import commands
 
-from auction_lib import SelectAuctionTypeView, ALLOWED_TYPES
+from auction_lib import SelectAuctionTypeView, ALLOWED_TYPES, BidButton, BreakTieButton, \
+    AuctionControlButton, DeleteButton
 from sqlite_db import Database
 
 
 load_dotenv()
 TOKEN: Final[str] = os.getenv('DISCORD_TOKEN')
 COMMAND_PREFIX: Final[str] = '/'
+VERSION = "1.1"
 
 intents: Intents = Intents.default()
 intents.message_content = True  # NOQA
@@ -77,14 +79,37 @@ async def help_(interaction: Interaction):
 @bot.event
 async def on_ready() -> None:
     await bot.tree.sync()
-    print(f'{bot.user} is now running!')
+    print(f'{bot.user} v{VERSION} is now running!')
+
+    messages = Database.get_all_messages()
+    auctions = Database.get_all_auction_ids_from_message_ids([m["id"] for m in messages])
+
+    for m, au in zip(messages, auctions):
+        channel = bot.get_channel(m["channel_id"])
+        auction_id = au["id"]
+        if channel:
+            try:
+                message = await channel.fetch_message(m["id"])
+
+                buttons_view = ui.View(timeout=None)
+                buttons_view.add_item(BidButton(custom_id=f"bid_button:{auction_id}"))
+                buttons_view.add_item(BreakTieButton(custom_id=f"break_tie_button:{auction_id}"))
+                buttons_view.add_item(AuctionControlButton(custom_id=f"auction_control_button:{auction_id}"))
+                buttons_view.add_item(DeleteButton(custom_id=f"delete_button:{auction_id}"))
+
+                await message.edit(view=buttons_view)  # Reattach buttons
+                bot.add_view(buttons_view)  # Register the view globally
+
+            except NotFound:
+                print(f"Message {m["id"]} not found, auction might be lost.")
+
+    print("Views restored after bot restart!")
 
 @bot.event
 async def on_message_delete(message) -> None:
     if message.guild is None:
         return
     Database.delete_auction_by_message_id(message.id)
-
 
 def main() -> None:
     handler = RotatingFileHandler(
@@ -101,7 +126,7 @@ def main() -> None:
         root_logger=True
     )
 
-if __name__ == '__main__': # TODO: Make bot persistent https://github.com/Rapptz/discord.py/blob/master/examples/views/persistent.py
+if __name__ == '__main__':
     try:
         Database.connect("auctionator.db", check_same_thread=False)
         main()

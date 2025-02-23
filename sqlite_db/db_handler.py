@@ -2,7 +2,6 @@ import sqlite3
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..auction_lib.auction_data import Auction
-    from ..auction_lib.auction_types import Bid
 
 class Database:
     conn: sqlite3.Connection
@@ -23,8 +22,6 @@ class Database:
     def close() -> None:
         Database.conn.close()
 
-    # TODO: SELECT methods (methods for retrieving info from db)
-
     @staticmethod
     def close_auction(auction_id: int) -> None:
         Database._change_auction_state(auction_id, 'closed')
@@ -32,6 +29,38 @@ class Database:
     @staticmethod
     def open_auction(auction_id: int) -> None:
         Database._change_auction_state(auction_id, 'open')
+
+    @staticmethod
+    def get_all_auction_ids_from_message_ids(message_ids) -> list:
+        cursor = None
+        try:
+            cursor = Database.conn.cursor()
+            vals = ', '.join('?' * len(message_ids))
+            cursor.execute(f"SELECT id, message_id FROM auction WHERE message_id IN ({vals})",
+                           message_ids)
+            auctions = cursor.fetchall()
+            Database.conn.commit()
+            cursor.close()
+            return auctions
+        except sqlite3.Error as e:
+            Database.conn.rollback()
+            if cursor: cursor.close()
+            print(f"Error retrieving auctions: {e}")
+
+    @staticmethod
+    def get_all_messages() -> list:
+        cursor = None
+        try:
+            cursor = Database.conn.cursor()
+            cursor.execute("SELECT * FROM message")
+            messages = cursor.fetchall()
+            Database.conn.commit()
+            cursor.close()
+            return messages
+        except sqlite3.Error as e:
+            Database.conn.rollback()
+            if cursor: cursor.close()
+            print(f"Error retrieving messages: {e}")
 
     @staticmethod
     def get_author_name(author_id: int) -> str:
@@ -80,7 +109,10 @@ class Database:
 
             Database.conn.commit()
             cursor.close()
-            return {"message": message, "auction": auction, f"{auction['type']}_params": auction_params, "bids": bids}
+            return {"message": message,
+                    "auction": auction,
+                    f"{auction['type']}_params": auction_params,
+                    "bids": bids}
         except sqlite3.Error as e:
             Database.conn.rollback()
             if cursor: cursor.close()
@@ -183,12 +215,35 @@ class Database:
             print(f"Error deleting auction {auction_id}: {e}")
 
     @staticmethod
+    def insert_message(auction: 'Auction') -> int | None:
+        message_id = None
+        cursor = None
+        try:
+            cursor = Database.conn.cursor()
+            Database._insert_into_message(cursor, auction)
+            message_id = auction.message.id
+            auction_id = auction.auction.auction_id
+
+            cursor.execute("UPDATE auction SET message_id = ? WHERE id = ?;",
+                           (message_id, auction_id))
+
+            Database.conn.commit()
+            cursor.close()
+            print(f"Message {message_id} inserted successfully!")
+        except sqlite3.Error as e:
+            Database.conn.rollback()
+            if cursor: cursor.close()
+            print(f"Error inserting message {message_id}: {e}")
+        return message_id
+
+    @staticmethod
     def insert_auction(auction: 'Auction') -> int | None:
         auction_id = None
         cursor = None
         try:
             cursor = Database.conn.cursor()
-            Database._insert_into_message(cursor, auction)
+            if auction.message:
+                Database._insert_into_message(cursor, auction)
             Database._insert_into_author(cursor, auction.author.id, auction.author.name)
             Database._insert_into_auction(cursor, auction)
 
@@ -287,7 +342,7 @@ class Database:
     @staticmethod
     def _insert_into_auction(cursor: sqlite3.Cursor, auction: 'Auction') -> dict:
         auction_values = {
-            "message_id": auction.message.id,
+            "message_id": auction.message.id if auction.message else None,
             "name": auction.name,
             "state": auction.state,
             "author_id": auction.author.id,
