@@ -48,14 +48,14 @@ class AuctionModal(ui.Modal, title="Create Auction"):
         self.embed.set_thumbnail(url=f'attachment://{self.thumbnail_image}')
 
         if self.auction_type == 'roll':
-            self.embed.add_field(name=f"{self.auction_type} {self.auction_params['min_value']} - {self.auction_params['max_value']}",
-                            value=Roll.description.replace('min_value', f"{self.auction_params['min_value']}")
-                                                  .replace('max_value', f"{self.auction_params['max_value']}"),
+            au = Roll(min_value=self.auction_params['min_value'], max_value=self.auction_params['max_value'])
+            self.embed.add_field(name=f"{self.auction_type} ({au.min_value} - {au.max_value})",
+                            value=au.description,
                             inline=False)
         elif self.auction_type == 'english':
-            self.embed.add_field(name=f"{self.auction_type} (increment of {self.auction_params['min_bid_increment']})",
-                            value=English.description.replace('min_bid_increment', f"{self.auction_params['min_bid_increment']}") +
-                                 f"\nStarting price: {self.auction_params['starting_price']}",
+            au = English(min_bid_increment=self.auction_params['min_bid_increment'], starting_price=self.auction_params['starting_price'])
+            self.embed.add_field(name=f"{self.auction_type}",
+                            value=au.description,
                             inline=False)
         if image:
             self.embed.set_image(url=self.image.url)
