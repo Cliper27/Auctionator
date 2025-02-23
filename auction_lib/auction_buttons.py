@@ -219,6 +219,7 @@ class ConfirmationView(View):
             message = await channel.fetch_message(message_id)
             Database.delete_auction_by_message_id(message_id)
             await message.delete()
+            await self.message.delete()
             await interaction.response.send_message(f"Auction **{self.auction_data['auction']['name']}** has been deleted!", ephemeral=False)
         except NotFound as e:
             print("Auction message not found!")
@@ -237,23 +238,19 @@ class AuctionControlButton(ui.Button):
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
         auction_id = auction_data["auction"]["id"]
         author_id = auction_data["auction"]["author_id"]
-        auction_type = auction_data["auction"]["type"]
         auction_name = auction_data["auction"]["name"]
 
         if not interaction.user.id == author_id:
             await interaction.response.send_message("You are not authorized to control this auction!", ephemeral=True)
             return
 
-        break_tie_button = None
         bid_button = None
         for child in self.view.children:
-            if "break_tie_button" in child.custom_id:
-                break_tie_button = child
             if "bid_button" in child.custom_id:
                 bid_button = child
+                break
 
-        if break_tie_button and bid_button:
-            break_tie_button.disabled = False if auction_type == 'roll' else True
+        if bid_button:
             if bid_button.disabled:
                 bid_button.disabled = False
                 bid_button.style = ButtonStyle.success

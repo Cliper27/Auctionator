@@ -93,7 +93,8 @@ async def on_ready() -> None:
 
                 buttons_view = ui.View(timeout=None)
                 buttons_view.add_item(BidButton(custom_id=f"bid_button:{auction_id}"))
-                buttons_view.add_item(BreakTieButton(custom_id=f"break_tie_button:{auction_id}"))
+                if au["type"] == 'roll':
+                    buttons_view.add_item(BreakTieButton(custom_id=f"break_tie_button:{auction_id}"))
                 buttons_view.add_item(AuctionControlButton(custom_id=f"auction_control_button:{auction_id}"))
                 buttons_view.add_item(DeleteButton(custom_id=f"delete_button:{auction_id}"))
 
