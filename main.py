@@ -4,37 +4,30 @@ from logging.handlers import RotatingFileHandler
 from typing import Final, Optional
 
 from dotenv import load_dotenv
-from discord import Intents, Interaction, Attachment, Embed
+from discord import Intents, Interaction, Attachment, Embed, NotFound, ui
 from discord.ext import commands
 
-from auction_lib import SelectAuctionTypeView, AuctionsList, ALLOWED_TYPES
-
+from auction_lib import SelectAuctionTypeView, ALLOWED_TYPES, BidButton, BreakTieButton, \
+    AuctionControlButton, DeleteButton
+from sqlite_db import Database
 
 
 load_dotenv()
 TOKEN: Final[str] = os.getenv('DISCORD_TOKEN')
 COMMAND_PREFIX: Final[str] = '/'
+VERSION = "1.1"
 
 intents: Intents = Intents.default()
 intents.message_content = True  # NOQA
 bot: commands.Bot = commands.Bot(command_prefix=COMMAND_PREFIX, intents=intents)
-auctions: dict[str, AuctionsList] = {}
 
 
 @bot.tree.command(name="create_auction",
                   description="Create a new auction.")
 async def create(interaction: Interaction, *, auction_name: str, image: Optional[Attachment]=None) -> None:
-    gid = str(interaction.guild.id)
-    if gid not in auctions:
-        auctions[gid] = AuctionsList()
-
-    if auction_name in auctions[gid].names:
-        await interaction.response.send_message("Auction already exists.", ephemeral=True)
-        return
     auction_generic_params = {'name' : auction_name,
                               'bot' : bot,
                               'author' : interaction.user,
-                              'auction_list' : auctions[gid],
                               'image' : image}
     select_auction_type_view = SelectAuctionTypeView(auction_generic_params)
     await interaction.response.send_message('Choose the type of auction:',
@@ -46,10 +39,14 @@ async def create(interaction: Interaction, *, auction_name: str, image: Optional
 @bot.tree.command(name="list_auctions",
                   description="List all currently open auctions.")
 async def list_(interaction: Interaction) -> None:
-    gid = str(interaction.guild.id)
-    if gid not in auctions:
-        auctions[gid] = AuctionsList()
-    await interaction.response.send_message(f'{auctions[gid]}', ephemeral=True)
+    result = Database.get_auctions_in_server(interaction.guild.id)
+    s = ''
+    for au in result:
+        msg_url = f"[{au['name']}]({au['message_url']})"
+        s += f"**{msg_url}** \t `{au['state']}`\n"
+    if not s:
+        s = '*There are no auctions at this moment.*'
+    await interaction.response.send_message(s, ephemeral=True)
 
 
 @bot.tree.command(name="help", description="Lists all available commands")
@@ -82,28 +79,56 @@ async def help_(interaction: Interaction):
 @bot.event
 async def on_ready() -> None:
     await bot.tree.sync()
-    print(f'{bot.user} is now running!')
+    print(f'{bot.user} v{VERSION} is now running!')
+
+    messages = Database.get_all_messages()
+    auctions = Database.get_all_auction_ids_from_message_ids([m["id"] for m in messages])
+
+    for m, au in zip(messages, auctions):
+        channel = bot.get_channel(m["channel_id"])
+        auction_id = au["id"]
+        if channel:
+            try:
+                message = await channel.fetch_message(m["id"])
+
+                buttons_view = ui.View(timeout=None)
+                buttons_view.add_item(BidButton(custom_id=f"bid_button:{auction_id}"))
+                buttons_view.add_item(BreakTieButton(custom_id=f"break_tie_button:{auction_id}"))
+                buttons_view.add_item(AuctionControlButton(custom_id=f"auction_control_button:{auction_id}"))
+                buttons_view.add_item(DeleteButton(custom_id=f"delete_button:{auction_id}"))
+
+                await message.edit(view=buttons_view)  # Reattach buttons
+                bot.add_view(buttons_view)  # Register the view globally
+
+            except NotFound:
+                print(f"Message {m["id"]} not found, auction might be lost.")
+
+    print("Views restored after bot restart!")
 
 @bot.event
 async def on_message_delete(message) -> None:
     if message.guild is None:
         return
-    gid = str(message.guild.id)
-    if gid not in auctions:
-        return
-    if message not in auctions[gid].messages:
-        return
-    idx = auctions[gid].messages.index(message)
-    auctions[gid].delete_auction(auctions[gid].auctions[idx])
-
+    Database.delete_auction_by_message_id(message.id)
 
 def main() -> None:
-    handler = RotatingFileHandler(filename='logs/auctionator.log',
-                                          encoding='utf-8',
-                                          mode='a',
-                                          maxBytes=5 * 1024 * 1024,
-                                          backupCount=2)
-    bot.run(token=TOKEN, log_handler=handler, log_level=logging.INFO, root_logger=True)
+    handler = RotatingFileHandler(
+        filename='logs/auctionator.log',
+        encoding='utf-8',
+        mode='a',
+        maxBytes=5 * 1024 * 1024,
+        backupCount=2
+    )
+    bot.run(
+        token=TOKEN,
+        log_handler=handler,
+        log_level=logging.INFO,
+        root_logger=True
+    )
 
 if __name__ == '__main__':
-    main()
+    try:
+        Database.connect("auctionator.db", check_same_thread=False)
+        main()
+    finally:
+        Database.close()
