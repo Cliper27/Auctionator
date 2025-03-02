@@ -59,7 +59,12 @@ class EnglishBidAmountModal(Modal, title="Bid amount"):
         self.add_item(self.bid_amount_ti)
 
     async def on_submit(self, interaction: Interaction):
-        self.bid_amount = float(self.bid_amount_ti.value)
+        try:
+            self.bid_amount = float(self.bid_amount_ti.value)
+        except ValueError as e:
+            print(e)
+            await interaction.response.send_message("Error: Please enter a number.", ephemeral=True)
+            return
         if self.bid_amount <= 0:
             await interaction.response.send_message("Error: Bid amount must be greater than 0.", ephemeral=True)
             return
