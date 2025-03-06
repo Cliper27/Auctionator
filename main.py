@@ -93,10 +93,10 @@ async def on_ready() -> None:
                 message = await channel.fetch_message(m["id"])
 
                 buttons_view = ui.View(timeout=None)
-                buttons_view.add_item(BidButton(custom_id=f"bid_button:{auction_id}"))
+                buttons_view.add_item(BidButton(custom_id=f"bid_button:{auction_id}", start=au["state"]))
                 if au["type"] == 'roll':
                     buttons_view.add_item(BreakTieButton(custom_id=f"break_tie_button:{auction_id}"))
-                buttons_view.add_item(AuctionControlButton(custom_id=f"auction_control_button:{auction_id}"))
+                buttons_view.add_item(AuctionControlButton(custom_id=f"auction_control_button:{auction_id}", start=au["state"]))
                 buttons_view.add_item(DeleteButton(custom_id=f"delete_button:{auction_id}"))
 
                 await message.edit(view=buttons_view)  # Reattach buttons

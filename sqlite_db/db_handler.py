@@ -39,7 +39,7 @@ class Database:
         try:
             cursor = Database.conn.cursor()
             vals = ', '.join('?' * len(message_ids))
-            cursor.execute(f"SELECT id, message_id, type FROM auction WHERE message_id IN ({vals})",
+            cursor.execute(f"SELECT id, message_id, type, state FROM auction WHERE message_id IN ({vals})",
                            message_ids)
             auctions = cursor.fetchall()
             Database.conn.commit()

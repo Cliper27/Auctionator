@@ -11,8 +11,10 @@ logger = logging.getLogger("auctionator")
 
 
 class BidButton(ui.Button):
-    def __init__(self, custom_id=None):
-        super().__init__(label="Bid", style=ButtonStyle.danger, disabled=True, custom_id=custom_id)
+    def __init__(self, custom_id=None, start="closed"):
+        style = ButtonStyle.success if start == "open" else ButtonStyle.danger
+        disabled = False if start == "open" else True
+        super().__init__(label="Bid", style=style, disabled=disabled, custom_id=custom_id)
 
     async def callback(self, interaction: Interaction):
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
@@ -132,7 +134,7 @@ class SubmitAmountButtonView(View):
 
 class BreakTieButton(ui.Button):
     def __init__(self, custom_id=None):
-        super().__init__(label="Break tie", style=ButtonStyle.primary, disabled=True, custom_id=custom_id)
+        super().__init__(label="Break tie", style=ButtonStyle.primary, disabled=False, custom_id=custom_id)
 
     async def callback(self, interaction: Interaction):
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
@@ -240,8 +242,10 @@ class ConfirmationView(View):
 
 
 class AuctionControlButton(ui.Button):
-    def __init__(self, custom_id=None):
-        super().__init__(label="Start Auction", style=ButtonStyle.primary, custom_id=custom_id)
+    def __init__(self, custom_id=None, start="closed"):
+        label = "End Auction" if start == "open" else "Start Auction"
+        super().__init__(label=label, style=ButtonStyle.primary, custom_id=custom_id)
+
 
     async def callback(self, interaction: Interaction):
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
