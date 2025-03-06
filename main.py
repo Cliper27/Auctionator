@@ -11,6 +11,7 @@ from auction_lib import SelectAuctionTypeView, ALLOWED_TYPES, BidButton, BreakTi
     AuctionControlButton, DeleteButton
 from sqlite_db import Database
 
+logger = logging.getLogger("auctionator")
 
 load_dotenv()
 TOKEN: Final[str] = os.getenv('DISCORD_TOKEN')
@@ -102,9 +103,9 @@ async def on_ready() -> None:
                 bot.add_view(buttons_view)  # Register the view globally
 
             except NotFound:
-                print(f"Message {m['id']} not found, auction might be lost.")
+                logger.exception(f"Message {m['id']} not found, auction might be lost.")
 
-    print("Views restored after bot restart!")
+    logger.info("Views restored after bot restart!")
 
 @bot.event
 async def on_message_delete(message) -> None:

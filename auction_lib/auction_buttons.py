@@ -1,10 +1,14 @@
 import random
+import logging
 
 from discord import ui, ButtonStyle, Interaction, Message, NotFound
 from discord.ui import View, Button, button, Modal, TextInput
 
 from .auction_data import Bid
 from sqlite_db import Database
+
+logger = logging.getLogger("auctionator")
+
 
 class BidButton(ui.Button):
     def __init__(self, custom_id=None):
@@ -62,7 +66,7 @@ class EnglishBidAmountModal(Modal, title="Bid amount"):
         try:
             self.bid_amount = float(self.bid_amount_ti.value)
         except ValueError as e:
-            print(e)
+            logger.exception(e)
             await interaction.response.send_message("Error: Please enter a number.", ephemeral=True)
             return
         if self.bid_amount <= 0:
@@ -227,8 +231,8 @@ class ConfirmationView(View):
             await self.message.delete()
             await interaction.response.send_message(f"Auction **{self.auction_data['auction']['name']}** has been deleted!", ephemeral=False)
         except NotFound as e:
-            print("Auction message not found!")
-            print(e)
+            logger.exception("Auction message not found!")
+            logger.exception(e)
 
     @button(label="No, not yet!", style=ButtonStyle.danger)
     async def no_button(self, interaction: Interaction, button_: Button):

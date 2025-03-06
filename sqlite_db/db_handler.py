@@ -1,7 +1,10 @@
 import sqlite3
+import logging
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..auction_lib.auction_data import Auction
+
+logger = logging.getLogger("auctionator")
 
 class Database:
     conn: sqlite3.Connection
@@ -45,7 +48,7 @@ class Database:
         except sqlite3.Error as e:
             Database.conn.rollback()
             if cursor: cursor.close()
-            print(f"Error retrieving auctions: {e}")
+            logger.exception(f"Error retrieving auctions: {e}")
 
     @staticmethod
     def get_all_messages() -> list:
@@ -60,7 +63,7 @@ class Database:
         except sqlite3.Error as e:
             Database.conn.rollback()
             if cursor: cursor.close()
-            print(f"Error retrieving messages: {e}")
+            logger.exception(f"Error retrieving messages: {e}")
 
     @staticmethod
     def get_author_name(author_id: int) -> str:
@@ -79,7 +82,7 @@ class Database:
         except sqlite3.Error as e:
             Database.conn.rollback()
             if cursor: cursor.close()
-            print(f"Error retrieving author name from id {author_id}: {e}")
+            logger.exception(f"Error retrieving author name from id {author_id}: {e}")
 
     @staticmethod
     def get_auction_by_message_id(message_id: int) -> dict:
@@ -88,19 +91,19 @@ class Database:
             cursor = Database.conn.cursor()
             cursor.execute("SELECT * FROM message WHERE id = ? ;",(message_id,))
             if not (message := cursor.fetchone()):
-                print(f"Message {message_id} not found.")
+                logger.warning(f"Message {message_id} not found.")
                 cursor.close()
                 return {}
 
             cursor.execute(f"SELECT * FROM auction WHERE message_id = ? ;", (message_id,))
             if not (auction := cursor.fetchone()):
-                print(f"Auction not found for message {message_id}.")
+                logger.warning(f"Auction not found for message {message_id}.")
                 cursor.close()
                 return {}
 
             cursor.execute(f"SELECT * FROM {auction['type']}_params WHERE auction_id = ? ;", (auction['id'],))
             if not (auction_params := cursor.fetchone()):
-                print(f"Auction params not found for auction {auction['id']}.")
+                logger.warning(f"Auction params not found for auction {auction['id']}.")
                 cursor.close()
                 return {}
 
@@ -116,7 +119,7 @@ class Database:
         except sqlite3.Error as e:
             Database.conn.rollback()
             if cursor: cursor.close()
-            print(f"Error retrieving auction data from message {message_id}: {e}")
+            logger.exception(f"Error retrieving auction data from message {message_id}: {e}")
 
     @staticmethod
     def get_auction_id_from_message_id(message_id: int) -> int:
@@ -134,7 +137,7 @@ class Database:
         except sqlite3.Error as e:
             Database.conn.rollback()
             if cursor: cursor.close()
-            print(f"Error retrieving auction id from message id {message_id}: {e}")
+            logger.exception(f"Error retrieving auction id from message id {message_id}: {e}")
 
 
     @staticmethod
@@ -145,7 +148,7 @@ class Database:
             cursor.execute("SELECT id, url FROM message WHERE server_id = ? ;",
                            (server_id,))
             if not (messages := cursor.fetchall()):
-                print(f"Server {server_id} has no auctions.")
+                logger.warning(f"Server {server_id} has no auctions.")
                 cursor.close()
                 return messages
             message_ids = [m["id"] for m in messages]
@@ -159,7 +162,7 @@ class Database:
         except sqlite3.Error as e:
             Database.conn.rollback()
             if cursor: cursor.close()
-            print(f"Error retrieving auctions from server {server_id}: {e}")
+            logger.exception(f"Error retrieving auctions from server {server_id}: {e}")
 
     @staticmethod
     def delete_auction_by_message_id(message_id: int):
@@ -170,7 +173,8 @@ class Database:
                            (message_id,))
 
             if not (data := cursor.fetchone()):
-                print(f"Could not delete auction. Message id {message_id} does not exist in Database.")
+                logger.warning(f"Could not delete auction. Message id {message_id} does not exist in Database.")
+                logger.warning(f"Could not delete auction. Message id {message_id} does not exist in Database.")
                 cursor.close()
                 return
 
@@ -180,11 +184,11 @@ class Database:
 
             Database.conn.commit()
             cursor.close()
-            print(f"Auction {data['id']} deleted successfully!")
+            logger.info(f"Auction {data['id']} deleted successfully!")
         except sqlite3.Error as e:
             Database.conn.rollback()
             if cursor: cursor.close()
-            print(f"Error deleting auction from message {message_id}: {e}")
+            logger.exception(f"Error deleting auction from message {message_id}: {e}")
 
     @staticmethod
     def delete_auction_by_id(auction_id: int):
@@ -194,7 +198,7 @@ class Database:
             cursor.execute("SELECT author_id FROM auction WHERE id = ? ;",
                            (auction_id,))
             if not (author_id := cursor.fetchone()):
-                print(f"Could not delete auction {auction_id}: id does not exist.")
+                logger.warning(f"Could not delete auction {auction_id}: id does not exist.")
                 cursor.close()
                 return
 
@@ -208,11 +212,11 @@ class Database:
 
             Database.conn.commit()
             cursor.close()
-            print(f"Auction {auction_id} deleted successfully!")
+            logger.info(f"Auction {auction_id} deleted successfully!")
         except sqlite3.Error as e:
             Database.conn.rollback()
             if cursor: cursor.close()
-            print(f"Error deleting auction {auction_id}: {e}")
+            logger.exception(f"Error deleting auction {auction_id}: {e}")
 
     @staticmethod
     def insert_message(auction: 'Auction') -> int | None:
@@ -229,11 +233,11 @@ class Database:
 
             Database.conn.commit()
             cursor.close()
-            print(f"Message {message_id} inserted successfully!")
+            logger.info(f"Message {message_id} inserted successfully!")
         except sqlite3.Error as e:
             Database.conn.rollback()
             if cursor: cursor.close()
-            print(f"Error inserting message {message_id}: {e}")
+            logger.exception(f"Error inserting message {message_id}: {e}")
         return message_id
 
     @staticmethod
@@ -253,11 +257,11 @@ class Database:
 
             Database.conn.commit()
             cursor.close()
-            print(f"Auction {auction_id} created successfully!")
+            logger.info(f"Auction {auction_id} created successfully!")
         except sqlite3.Error as e:
             Database.conn.rollback()
             if cursor: cursor.close()
-            print(f"Error creating auction {auction_id}: {e}")
+            logger.exception(f"Error creating auction {auction_id}: {e}")
         return auction_id
 
     @staticmethod
@@ -272,11 +276,11 @@ class Database:
 
             Database.conn.commit()
             cursor.close()
-            print(f"Bid {bid_id} submitted successfully!")
+            logger.info(f"Bid {bid_id} submitted successfully!")
         except sqlite3.Error as e:
             Database.conn.rollback()
             if cursor: cursor.close()
-            print(f"Error submitting bid {bid_id}: {e}")
+            logger.exception(f"Error submitting bid {bid_id}: {e}")
         return bid_id
 
     @staticmethod
@@ -291,7 +295,7 @@ class Database:
         except sqlite3.Error as e:
             Database.conn.rollback()
             if cursor: cursor.close()
-            print(f"Error changing auction {auction_id} state to {new_state}: {e}")
+            logger.exception(f"Error changing auction {auction_id} state to {new_state}: {e}")
 
 
     @staticmethod
@@ -307,7 +311,7 @@ class Database:
         if not has_other_auctions and not has_bids:
             cursor.execute("DELETE FROM author WHERE id = ?;",
                            (author_id,))
-            print(f"Author {author_id} deleted successfully!")
+            logger.info(f"Author {author_id} deleted successfully!")
 
     @staticmethod
     def _insert_into_bid(cursor: sqlite3.Cursor, author_id: int, amount: float | int, auction_id: int, tie_breaker: int=0) -> dict:
