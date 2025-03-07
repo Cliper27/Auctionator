@@ -1,5 +1,6 @@
 import random
 import logging
+from datetime import datetime, timedelta
 
 from discord import ui, ButtonStyle, Interaction, Message, NotFound
 from discord.ui import View, Button, button, Modal, TextInput
@@ -103,7 +104,7 @@ class EnglishBidAmountModal(Modal, title="Bid amount"):
         submit_bid_button_view.message = message
 
 class SubmitAmountButtonView(View):
-    def __init__(self, prev_interaction, bid_amount, auction_data, message=None):
+    def __init__(self, prev_interaction: Interaction, bid_amount: float | int, auction_data: dict, message: Message | None=None):
         super().__init__()
         self.prev_interaction = prev_interaction
         self.bid_amount = bid_amount
@@ -257,24 +258,136 @@ class AuctionControlButton(ui.Button):
             await interaction.response.send_message("You are not authorized to control this auction!", ephemeral=True)
             return
 
-        bid_button = None
-        for child in self.view.children:
-            if "bid_button" in child.custom_id:
-                bid_button = child
-                break
+        if self.label == "Start Auction":
+            await interaction.response.send_modal(AuctionDurationModal(self.view, auction_data))
+        else:
+            bid_button = None
+            for child in self.view.children:
+                if "bid_button" in child.custom_id:
+                    bid_button = child
+                    break
 
-        if bid_button:
-            if bid_button.disabled:
-                bid_button.disabled = False
-                bid_button.style = ButtonStyle.success
-                self.label = "End Auction"
-                Database.open_auction(auction_id)
-                await interaction.response.send_message(f"Auction **{auction_name}** has started!", ephemeral=False)
-            else:
+            if bid_button:
                 bid_button.disabled = True
                 bid_button.style = ButtonStyle.danger
                 self.label = "Start Auction"
                 Database.close_auction(auction_id)
                 await interaction.response.send_message(f"Auction **{auction_name}** has ended!", ephemeral=False)
 
-            await interaction.message.edit(view=self.view)
+                await interaction.message.edit(view=self.view)
+
+class AuctionDurationModal(Modal, title="Duration (leave all at 0 for manual control)"):
+    def __init__(self, parent_view: View, auction_data: dict):
+        super().__init__()
+        self.parent_view = parent_view
+        self.auction_data = auction_data
+        self.days = 0
+        self.hours = 0
+        self.minutes = 0
+        self.days_input = TextInput(
+            label="Days",
+            default="0",
+            required=False
+        )
+        self.hours_input = TextInput(
+            label="Hours",
+            default="0",
+            required=False
+        )
+        self.minutes_input = TextInput(
+            label="Minutes",
+            default="0",
+            required=False
+        )
+        self.add_item(self.days_input)
+        self.add_item(self.hours_input)
+        self.add_item(self.minutes_input)
+
+    async def on_submit(self, interaction: Interaction):
+        try:
+            self.days = int(self.days_input.value) if self.days_input.value else 0
+            self.hours = int(self.hours_input.value) if self.hours_input.value else 0
+            self.minutes = int(self.minutes_input.value) if self.minutes_input.value else 0
+        except ValueError as e:
+            logger.exception(e)
+            await interaction.response.send_message("Error: Please enter only integers.", ephemeral=True)
+            return
+
+        if self.days < 0 or self.hours < 0 or self.minutes < 0:
+            logger.warning(f"Error: Negative values are not allowed: {self.days = }, {self.hours = }, {self.minutes = }")
+            await interaction.response.send_message("Error: Negative values are not allowed.", ephemeral=True)
+            return
+
+        submit_duration_button_view = SubmitDurationButtonView(interaction, self.parent_view, self.auction_data, self.days, self.hours, self.minutes)
+        await interaction.response.send_message(
+            "",
+            view=submit_duration_button_view,
+            ephemeral=True
+        )
+        message = await interaction.original_response()
+        submit_duration_button_view.message = message
+
+
+class SubmitDurationButtonView(View):
+    def __init__(self, prev_interaction: Interaction, parent_view: View, auction_data: dict, days: int, hours: int, minutes: int, message=None):
+        super().__init__()
+        self.prev_interaction = prev_interaction
+        self.parent_view = parent_view
+        self.message = message
+        self.auction_data = auction_data
+        self.days = days
+        self.hours = hours
+        self.minutes = minutes
+
+    @button(label="Submit", style=ButtonStyle.success)
+    async def submit_button(self, interaction: Interaction, button_: Button):
+        auction_id = self.auction_data["auction"]["id"]
+        auction_name = self.auction_data["auction"]["name"]
+        if self.days == 0 and self.hours == 0 and self.minutes == 0:
+            Database.insert_end_time(auction_id, None)
+        else:
+            end_date = calc_end_date(self.days, self.hours, self.minutes)
+            Database.insert_end_time(auction_id, end_date)
+
+            new_embed = self.prev_interaction.message.embeds[0]
+            value = new_embed.fields[-4].value
+            if "Auction ends at :date:" not in value:
+                value += f"\nAuction ends at :date: <t:{int(end_date.timestamp())}:f>"
+            else:
+                temp_ = value.split("\n")
+                temp_ = temp_[-1] if temp_[-1] else temp_[-2]
+                value = value.replace(temp_, f"Auction ends at :date: <t:{int(end_date.timestamp())}:f>")
+            new_embed.set_field_at(-4, name=new_embed.fields[-4].name, value=value, inline=False)
+            await self.prev_interaction.message.edit(embed=new_embed, attachments=[])
+
+        bid_button = None
+        auction_control_button = None
+        for child in self.parent_view.children:
+            if "bid_button" in child.custom_id:
+                bid_button = child
+            if "auction_control_button" in child.custom_id:
+                auction_control_button = child
+
+        if bid_button:
+            if bid_button.disabled:
+                bid_button.disabled = False
+                bid_button.style = ButtonStyle.success
+                auction_control_button.label = "End Auction"
+                Database.open_auction(auction_id)
+                await interaction.response.send_message(f"Auction **{auction_name}** has started!", ephemeral=False)
+            else:
+                bid_button.disabled = True
+                bid_button.style = ButtonStyle.danger
+                auction_control_button.label = "Start Auction"
+                Database.close_auction(auction_id)
+                await interaction.response.send_message(f"Auction **{auction_name}** has ended!", ephemeral=False)
+
+            await self.prev_interaction.message.edit(view=self.parent_view)
+
+        await self.message.delete()
+
+
+def calc_end_date(days: int, hours: int, minutes: int) -> datetime:
+    now = datetime.now()
+    difference = timedelta(days=days, hours=hours, minutes=minutes)
+    return now + difference

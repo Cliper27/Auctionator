@@ -1,5 +1,6 @@
 import sqlite3
 import logging
+from datetime import datetime
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..auction_lib.auction_data import Auction
@@ -34,12 +35,39 @@ class Database:
         Database._change_auction_state(auction_id, 'open')
 
     @staticmethod
-    def get_all_auction_ids_from_message_ids(message_ids) -> list:
+    def get_expired_auctions() -> list:
+        cursor = None
+        try:
+            cursor = Database.conn.cursor()
+            cursor.execute("SELECT * FROM auction WHERE ends_at <= ? AND ends_at IS NOT NULL AND state = 'open'",
+                           (datetime.now(),))
+            if not (expired_auctions := cursor.fetchall()):
+                cursor.close()
+                return []
+
+            vals = ', '.join('?' * len(expired_auctions))
+            message_ids = [au["message_id"] for au in expired_auctions]
+            cursor.execute(f"SELECT * FROM message WHERE id IN ({vals}) ;", message_ids)
+            if not (messages := cursor.fetchall()):
+                logger.warning(f"Messages {', '.join([m['id'] for m in messages])} not found.")
+                cursor.close()
+                return []
+
+            Database.conn.commit()
+            cursor.close()
+            return [{"message": m,"auction": au} for m, au in zip(messages, expired_auctions)]
+        except sqlite3.Error as e:
+            Database.conn.rollback()
+            if cursor: cursor.close()
+            logger.exception(f"Error retrieving expired auctions: {e}")
+
+    @staticmethod
+    def get_auctions_data_from_message_ids(message_ids) -> list:
         cursor = None
         try:
             cursor = Database.conn.cursor()
             vals = ', '.join('?' * len(message_ids))
-            cursor.execute(f"SELECT id, message_id, type, state FROM auction WHERE message_id IN ({vals})",
+            cursor.execute(f"SELECT id, message_id, type, state, ends_at FROM auction WHERE message_id IN ({vals})",
                            message_ids)
             auctions = cursor.fetchall()
             Database.conn.commit()
@@ -217,6 +245,23 @@ class Database:
             Database.conn.rollback()
             if cursor: cursor.close()
             logger.exception(f"Error deleting auction {auction_id}: {e}")
+
+    @staticmethod
+    def insert_end_time(auction_id: int, date: datetime | None) -> int | None:
+        cursor = None
+        date_ = date.strftime("%Y-%m-%d %H:%M:%S") if date else None
+        try:
+            cursor = Database.conn.cursor()
+            cursor.execute("UPDATE auction SET ends_at = ? WHERE id = ?;",
+                           (date_, auction_id))
+            Database.conn.commit()
+            cursor.close()
+            logger.info(f"Date {date_} inserted successfully into auction {auction_id}!")
+        except sqlite3.Error as e:
+            Database.conn.rollback()
+            if cursor: cursor.close()
+            logger.exception(f"Error inserting date {date_} into auction {auction_id}: {e}")
+        return auction_id
 
     @staticmethod
     def insert_message(auction: 'Auction') -> int | None:

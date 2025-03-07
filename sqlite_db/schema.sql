@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS auction (
     url TEXT,
     description TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    ends_at TIMESTAMP DEFAULT NULL,
     FOREIGN KEY (message_id) REFERENCES message(id) ON DELETE CASCADE,
     FOREIGN KEY (author_id) REFERENCES author(id) ON DELETE RESTRICT
 );

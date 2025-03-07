@@ -2,10 +2,11 @@ import os
 import logging
 from logging.handlers import RotatingFileHandler
 from typing import Final, Optional
+from datetime import datetime
 
 from dotenv import load_dotenv
-from discord import Intents, Interaction, Attachment, Embed, NotFound, ui
-from discord.ext import commands
+from discord import Intents, Interaction, Attachment, Embed, NotFound, ui, Forbidden
+from discord.ext import commands, tasks
 
 from auction_lib import SelectAuctionTypeView, ALLOWED_TYPES, BidButton, BreakTieButton, \
     AuctionControlButton, DeleteButton
@@ -22,6 +23,21 @@ intents: Intents = Intents.default()
 intents.message_content = True  # NOQA
 bot: commands.Bot = commands.Bot(command_prefix=COMMAND_PREFIX, intents=intents)
 
+def regenerate_buttons(auction: dict):
+    auction_id = auction["id"]
+    state = auction["state"]
+    if auction["ends_at"]:
+        if datetime.now() >= datetime.strptime(auction["ends_at"], "%Y-%m-%d %H:%M:%S"):
+            Database.close_auction(auction_id)
+            state = "close"
+
+    buttons_view = ui.View(timeout=None)
+    buttons_view.add_item(BidButton(custom_id=f"bid_button:{auction_id}", start=state))
+    if auction["type"] == 'roll':
+        buttons_view.add_item(BreakTieButton(custom_id=f"break_tie_button:{auction_id}"))
+    buttons_view.add_item(AuctionControlButton(custom_id=f"auction_control_button:{auction_id}", start=state))
+    buttons_view.add_item(DeleteButton(custom_id=f"delete_button:{auction_id}"))
+    return buttons_view
 
 @bot.tree.command(name="create_auction",
                   description="Create a new auction.")
@@ -77,35 +93,60 @@ async def help_(interaction: Interaction):
     await interaction.response.send_message(embed=embed, ephemeral=True)
 
 
+# Task that runs in the background to check auctions
+@tasks.loop(seconds=60)
+async def check_auctions():
+    expired_auctions = Database.get_expired_auctions()
+
+    for auction_data in expired_auctions:
+        auction_id = auction_data["auction"]["id"]
+        author_id = auction_data["auction"]["author_id"]
+        Database.close_auction(auction_id)
+
+        channel = bot.get_channel(auction_data["message"]["channel_id"])
+        if channel:
+            try:
+                message = await channel.fetch_message(auction_data["message"]["id"])
+                buttons_view = regenerate_buttons(auction_data["auction"])
+                await message.edit(view=buttons_view)  # Reattach buttons
+                bot.add_view(buttons_view)  # Register the view globally
+            except NotFound:
+                logger.exception(f"Message {auction_data["message"]['id']} not found, auction might be lost.")
+
+        # Notify the auction owner
+        author = await bot.fetch_user(author_id)
+        if author:
+            try:
+                msg_url = f"[{auction_data['auction']['name']}]({auction_data['message']['url']})"
+                await author.send(f"Your auction **{msg_url}** has ended!")
+            except Forbidden:
+                logger.warning(f"Could not DM user {author_id}.")
+
+@check_auctions.before_loop
+async def before_check_auctions():
+    await bot.wait_until_ready()
+
 @bot.event
 async def on_ready() -> None:
     await bot.tree.sync()
     print(f'{bot.user} v{VERSION} is now running!')
 
     messages = Database.get_all_messages()
-    auctions = Database.get_all_auction_ids_from_message_ids([m["id"] for m in messages])
-
+    auctions = Database.get_auctions_data_from_message_ids([m["id"] for m in messages])
     for m, au in zip(messages, auctions):
         channel = bot.get_channel(m["channel_id"])
-        auction_id = au["id"]
         if channel:
             try:
                 message = await channel.fetch_message(m["id"])
-
-                buttons_view = ui.View(timeout=None)
-                buttons_view.add_item(BidButton(custom_id=f"bid_button:{auction_id}", start=au["state"]))
-                if au["type"] == 'roll':
-                    buttons_view.add_item(BreakTieButton(custom_id=f"break_tie_button:{auction_id}"))
-                buttons_view.add_item(AuctionControlButton(custom_id=f"auction_control_button:{auction_id}", start=au["state"]))
-                buttons_view.add_item(DeleteButton(custom_id=f"delete_button:{auction_id}"))
-
+                buttons_view = regenerate_buttons(au)
                 await message.edit(view=buttons_view)  # Reattach buttons
                 bot.add_view(buttons_view)  # Register the view globally
-
             except NotFound:
                 logger.exception(f"Message {m['id']} not found, auction might be lost.")
-
     logger.info("Views restored after bot restart!")
+    print("Views restored after bot restart!")
+
+    check_auctions.start()
 
 @bot.event
 async def on_message_delete(message) -> None:
