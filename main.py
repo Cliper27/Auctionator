@@ -111,7 +111,7 @@ async def check_auctions():
                 await message.edit(view=buttons_view)  # Reattach buttons
                 bot.add_view(buttons_view)  # Register the view globally
             except NotFound:
-                logger.exception(f"Message {auction_data["message"]['id']} not found, auction might be lost.")
+                logger.exception(f"Message {auction_data['message']['id']} not found, auction might be lost.")
 
         # Notify the auction owner
         author = await bot.fetch_user(author_id)
