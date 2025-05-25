@@ -23,6 +23,7 @@ intents: Intents = Intents.default()
 intents.message_content = True  # NOQA
 bot: commands.Bot = commands.Bot(command_prefix=COMMAND_PREFIX, intents=intents)
 
+
 def regenerate_buttons(auction: dict):
     auction_id = auction["id"]
     state = auction["state"]
@@ -39,19 +40,21 @@ def regenerate_buttons(auction: dict):
     buttons_view.add_item(DeleteButton(custom_id=f"delete_button:{auction_id}"))
     return buttons_view
 
+
 @bot.tree.command(name="create_auction",
                   description="Create a new auction.")
-async def create(interaction: Interaction, *, auction_name: str, image: Optional[Attachment]=None) -> None:
-    auction_generic_params = {'name' : auction_name,
-                              'bot' : bot,
-                              'author' : interaction.user,
-                              'image' : image}
+async def create(interaction: Interaction, *, auction_name: str, image: Optional[Attachment] = None) -> None:
+    auction_generic_params = {'name': auction_name,
+                              'bot': bot,
+                              'author': interaction.user,
+                              'image': image}
     select_auction_type_view = SelectAuctionTypeView(auction_generic_params)
     await interaction.response.send_message('Choose the type of auction:',
                                             view=select_auction_type_view,
                                             ephemeral=True)
     message = await interaction.original_response()
     select_auction_type_view.message = message
+
 
 @bot.tree.command(name="list_auctions",
                   description="List all currently open auctions.")
@@ -110,7 +113,7 @@ async def check_auctions():
                 buttons_view = regenerate_buttons(auction_data["auction"])
                 await message.edit(view=buttons_view)  # Reattach buttons
                 bot.add_view(buttons_view)  # Register the view globally
-            except NotFound:
+            except (NotFound, Forbidden):
                 logger.exception(f"Message {auction_data['message']['id']} not found, auction might be lost.")
 
         # Notify the auction owner
@@ -122,9 +125,11 @@ async def check_auctions():
             except Forbidden:
                 logger.warning(f"Could not DM user {author_id}.")
 
+
 @check_auctions.before_loop
 async def before_check_auctions():
     await bot.wait_until_ready()
+
 
 @bot.event
 async def on_ready() -> None:
@@ -141,18 +146,20 @@ async def on_ready() -> None:
                 buttons_view = regenerate_buttons(au)
                 await message.edit(view=buttons_view)  # Reattach buttons
                 bot.add_view(buttons_view)  # Register the view globally
-            except NotFound:
+            except (NotFound, Forbidden):
                 logger.exception(f"Message {m['id']} not found, auction might be lost.")
     logger.info("Views restored after bot restart!")
     print("Views restored after bot restart!")
 
     check_auctions.start()
 
+
 @bot.event
 async def on_message_delete(message) -> None:
     if message.guild is None:
         return
     Database.delete_auction_by_message_id(message.id)
+
 
 def main() -> None:
     handler = RotatingFileHandler(
@@ -168,6 +175,7 @@ def main() -> None:
         log_level=logging.INFO,
         root_logger=True
     )
+
 
 if __name__ == '__main__':
     try:
