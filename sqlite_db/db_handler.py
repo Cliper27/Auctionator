@@ -202,7 +202,6 @@ class Database:
 
             if not (data := cursor.fetchone()):
                 logger.warning(f"Could not delete auction. Message id {message_id} does not exist in Database.")
-                logger.warning(f"Could not delete auction. Message id {message_id} does not exist in Database.")
                 cursor.close()
                 return
 
