@@ -115,8 +115,10 @@ async def check_auctions():
                 bot.add_view(buttons_view)  # Register the view globally
             except NotFound:
                 logger.exception(f"Message {auction_data['message']['id']} not found, auction might be lost.")
+                Database.delete_auction_by_message_id(auction_data["message"]["id"])
             except Forbidden:
                 logger.exception(f"Cannot access message {auction_data['message']['id']}. Permissions error.")
+                Database.delete_auction_by_message_id(auction_data["message"]["id"])
 
         # Notify the auction owner
         author = await bot.fetch_user(author_id)
@@ -149,10 +151,11 @@ async def on_ready() -> None:
                 await message.edit(view=buttons_view)  # Reattach buttons
                 bot.add_view(buttons_view)  # Register the view globally
             except NotFound:
-                Database.delete_auction_by_message_id(m['id'])
                 logger.exception(f"Message {m['id']} not found, auction might be lost.")
+                Database.delete_auction_by_message_id(m['id'])
             except Forbidden:
                 logger.exception(f"Cannot access message {m['id']}. Permissions error.")
+                Database.delete_auction_by_message_id(m['id'])
     logger.info("Views restored after bot restart!")
     print("Views restored after bot restart!")
 
