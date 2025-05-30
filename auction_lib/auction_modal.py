@@ -52,6 +52,9 @@ class AuctionModal(ui.Modal, title="Create Auction"):
             await interaction.response.send_message("❌ You must specify a valid channel.", ephemeral=True)
             return
 
+        if channel_name.startswith("#"):
+            channel_name = channel_name[1:]
+
         channel = discord.utils.get(interaction.guild.text_channels, name=channel_name)
         if not channel:
             await interaction.response.send_message("❌ Channel not found.", ephemeral=True)
