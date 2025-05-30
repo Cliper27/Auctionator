@@ -1,7 +1,8 @@
 from typing import Optional
 
-from discord import Interaction, ui, Embed, TextStyle, Attachment, File
+from discord import Interaction, ui, Embed, TextStyle, Attachment, File, TextChannel
 from discord.ext import commands
+import discord.utils
 
 from . import English
 from .auction_data import Auction
@@ -14,6 +15,7 @@ class AuctionModal(ui.Modal, title="Create Auction"):
                  bot: commands.Bot,
                  author: Interaction.user,
                  auction_type: str,
+                 channel: TextChannel,
                  auction_params: dict = None,
                  image: Optional[Attachment]=None) -> None:
         super().__init__()
@@ -35,10 +37,26 @@ class AuctionModal(ui.Modal, title="Create Auction"):
                                    style=TextStyle.paragraph,
                                    placeholder='Describe the item to be auctioned.'))
 
+        self.add_item(ui.TextInput(label="Channel to publish the auction",
+                                   placeholder="e.g. general",
+                                   default=channel.name,
+                                   required=True))
+
     async def on_submit(self, interaction: Interaction) -> None:
         image = self.image
         url = self.children[0].value or None
         description = self.children[1].value or None
+        channel_name = self.children[2].value or None
+
+        if not channel_name:
+            await interaction.response.send_message("❌ You must specify a valid channel.", ephemeral=True)
+            return
+
+        channel = discord.utils.get(interaction.guild.text_channels, name=channel_name)
+        if not channel:
+            await interaction.response.send_message("❌ Channel not found.", ephemeral=True)
+            return
+
         thumbnail_file = File(f"./resources/{self.thumbnail_image}", filename=self.thumbnail_image)
 
         self.embed = Embed(title=f'{self.name}',
@@ -82,8 +100,14 @@ class AuctionModal(ui.Modal, title="Create Auction"):
         buttons_view.add_item(AuctionControlButton(custom_id=f"auction_control_button:{auction_id}"))
         buttons_view.add_item(DeleteButton(custom_id=f"delete_button:{auction_id}"))
 
-        await interaction.response.send_message(embed=self.embed, file=thumbnail_file, view=buttons_view)
-        message = await interaction.original_response()
+        try:
+            message = await channel.send(embed=self.embed, file=thumbnail_file, view=buttons_view)
+            await interaction.response.send_message(f"✔ Message sent to <#{channel.id}>.", ephemeral=True)
+        except discord.Forbidden:
+            await interaction.response.send_message("❌ I don't have permission to send messages to that channel.", ephemeral=True)
+            self.auction_data.delete()
+            return
+
         self.auction_data.message = message
 
 

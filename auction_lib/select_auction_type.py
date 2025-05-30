@@ -4,6 +4,7 @@ from discord.ui import View, Select, Modal, TextInput, Button, button
 from .auction_types import ALLOWED_TYPES
 from .auction_modal import AuctionModal
 
+
 class SelectAuctionTypeView(View):
     def __init__(self, auction_generic_params: dict, message=None):
         super().__init__()
@@ -11,6 +12,7 @@ class SelectAuctionTypeView(View):
         self.message = message
         self.auction_generic_params = auction_generic_params
         self.add_item(SelectAuctionType(self))
+
 
 class SelectAuctionType(Select):
     def __init__(self, parent_view: View):
@@ -25,6 +27,7 @@ class SelectAuctionType(Select):
         elif self.values[0].lower() == "english":
             await interaction.response.send_modal(EnglishParametersModal(self.parent_view))
         await self.parent_view.message.delete()
+
 
 class EnglishParametersModal(Modal, title="English Auction Parameters"):
     def __init__(self, parent_view):
@@ -62,6 +65,7 @@ class EnglishParametersModal(Modal, title="English Auction Parameters"):
         )
         message = await interaction.original_response()
         intermediate_button_view.message = message
+
 
 class RollParametersModal(Modal, title="Roll Auction Parameters"):
     def __init__(self, parent_view):
@@ -101,6 +105,7 @@ class RollParametersModal(Modal, title="Roll Auction Parameters"):
         message = await interaction.original_response()
         intermediate_button_view.message = message
 
+
 class IntermediateButtonView(View):
     def __init__(self, parent_view, message=None):
         super().__init__()
@@ -109,6 +114,7 @@ class IntermediateButtonView(View):
 
     @button(label="Continue", style=ButtonStyle.primary)
     async def continue_button(self, interaction: Interaction, button_: Button):
+        self.parent_view.auction_generic_params["channel"] = self.message.channel
         await interaction.response.send_modal(AuctionModal(**self.parent_view.auction_generic_params))
         await self.message.delete()
 

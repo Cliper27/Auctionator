@@ -7,6 +7,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("auctionator")
 
+
 class Database:
     conn: sqlite3.Connection
 
@@ -222,20 +223,24 @@ class Database:
         cursor = None
         try:
             cursor = Database.conn.cursor()
-            cursor.execute("SELECT author_id FROM auction WHERE id = ? ;",
+            cursor.execute("SELECT author_id, message_id FROM auction WHERE id = ? ;",
                            (auction_id,))
-            if not (author_id := cursor.fetchone()):
+            if not (author_and_msg_id := cursor.fetchone()):
                 logger.warning(f"Could not delete auction {auction_id}: id does not exist.")
                 cursor.close()
                 return
 
-            cursor.execute("""
-                DELETE FROM message
-                WHERE id = (
-                    SELECT message_id FROM auction WHERE id = ?
-                );
-            """, (auction_id,))
-            Database._delete_author(cursor, author_id["author_id"])
+            if not author_and_msg_id["message_id"]:
+                cursor.execute("DELETE FROM auction WHERE id = ?; ", (auction_id,))
+                logger.warning(f"Deleted auction {auction_id} with NULL message id.")
+            else:
+                cursor.execute("""
+                    DELETE FROM message
+                    WHERE id = (
+                        SELECT message_id FROM auction WHERE id = ?
+                    );
+                """, (auction_id,))
+            Database._delete_author(cursor, author_and_msg_id["author_id"])
 
             Database.conn.commit()
             cursor.close()
