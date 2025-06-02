@@ -17,7 +17,7 @@ class AuctionModal(ui.Modal, title="Create Auction"):
                  auction_type: str,
                  channel: TextChannel,
                  auction_params: dict = None,
-                 image: Optional[Attachment]=None) -> None:
+                 image: Optional[Attachment] = None) -> None:
         super().__init__()
         self.name = name
         self.bot = bot
@@ -65,19 +65,20 @@ class AuctionModal(ui.Modal, title="Create Auction"):
         self.embed = Embed(title=f'{self.name}',
                            description=f"{description or '*No description provided.*'}",
                            color=0x583c2c)
-        self.embed.set_author(name=self.author.name, icon_url=self.author.avatar.url)
+        self.embed.set_author(name=self.author.name, icon_url=self.author.avatar.url if self.author.avatar else None)
         self.embed.set_thumbnail(url=f'attachment://{self.thumbnail_image}')
 
         if self.auction_type == 'roll':
             au = Roll(min_value=self.auction_params['min_value'], max_value=self.auction_params['max_value'])
             self.embed.add_field(name=f"{self.auction_type} ({au.min_value} - {au.max_value})",
-                            value=au.description,
-                            inline=False)
+                                 value=au.description,
+                                 inline=False)
         elif self.auction_type == 'english':
-            au = English(min_bid_increment=self.auction_params['min_bid_increment'], starting_price=self.auction_params['starting_price'])
+            au = English(min_bid_increment=self.auction_params['min_bid_increment'],
+                         starting_price=self.auction_params['starting_price'])
             self.embed.add_field(name=f"{self.auction_type}",
-                            value=au.description,
-                            inline=False)
+                                 value=au.description,
+                                 inline=False)
         if image:
             self.embed.set_image(url=self.image.url)
         if url:
@@ -107,17 +108,9 @@ class AuctionModal(ui.Modal, title="Create Auction"):
             message = await channel.send(embed=self.embed, file=thumbnail_file, view=buttons_view)
             await interaction.response.send_message(f"✔ Message sent to <#{channel.id}>.", ephemeral=True)
         except discord.Forbidden:
-            await interaction.response.send_message("❌ I don't have permission to send messages to that channel.", ephemeral=True)
+            await interaction.response.send_message("❌ I don't have permission to send messages to that channel.",
+                                                    ephemeral=True)
             self.auction_data.delete()
             return
 
         self.auction_data.message = message
-
-
-
-
-
-
-
-
-
