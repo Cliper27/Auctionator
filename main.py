@@ -17,7 +17,7 @@ logger = logging.getLogger("auctionator")
 load_dotenv()
 TOKEN: Final[str] = os.getenv('DISCORD_TOKEN')
 COMMAND_PREFIX: Final[str] = '/'
-VERSION = "1.4"
+VERSION = "1.5"
 
 intents: Intents = Intents.default()
 intents.message_content = True  # NOQA
