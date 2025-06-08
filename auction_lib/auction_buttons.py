@@ -207,7 +207,14 @@ class DeleteButton(ui.Button):
     async def callback(self, interaction: Interaction):
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
         author_id = auction_data["auction"]["author_id"]
-        if not interaction.user.id == author_id:
+
+        if interaction.guild is None:
+            logger.error("interaction.guild is None in auction_buttons.DeleteButton")
+            await interaction.response.send_message("[Error] Could not find server.", ephemeral=True)
+            return
+
+        owner_id = interaction.guild.owner_id
+        if interaction.user.id not in [author_id, owner_id]:
             await interaction.response.send_message("You are not authorized to delete this auction!", ephemeral=True)
             return
 
@@ -216,6 +223,7 @@ class DeleteButton(ui.Button):
             "This will permanently delete the auction. Are you sure?", view=confirm_view, ephemeral=True)
         message = await interaction.original_response()
         confirm_view.message = message
+
 
 class ConfirmationView(View):
     def __init__(self, auction_data, message=None):
@@ -254,7 +262,13 @@ class AuctionControlButton(ui.Button):
         author_id = auction_data["auction"]["author_id"]
         auction_name = auction_data["auction"]["name"]
 
-        if not interaction.user.id == author_id:
+        if interaction.guild is None:
+            logger.error("interaction.guild is None in auction_buttons.AuctionControlButton")
+            await interaction.response.send_message("[Error] Could not find server.", ephemeral=True)
+            return
+
+        owner_id = interaction.guild.owner_id
+        if interaction.user.id not in [author_id, owner_id]:
             await interaction.response.send_message("You are not authorized to control this auction!", ephemeral=True)
             return
 
