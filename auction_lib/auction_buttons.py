@@ -357,13 +357,13 @@ class SubmitDurationButtonView(View):
     async def submit_button(self, interaction: Interaction, button_: Button):
         auction_id = self.auction_data["auction"]["id"]
         auction_name = self.auction_data["auction"]["name"]
+        new_embed = self.prev_interaction.message.embeds[0]
         if self.days == 0 and self.hours == 0 and self.minutes == 0:
             Database.insert_end_time(auction_id, None)
         else:
             end_date = calc_end_date(self.days, self.hours, self.minutes)
             Database.insert_end_time(auction_id, end_date)
 
-            new_embed = self.prev_interaction.message.embeds[0]
             value = new_embed.fields[-4].value
             if "Auction ends at :date:" not in value:
                 value += f"\nAuction ends at :date: <t:{int(end_date.timestamp())}:f>"
@@ -372,7 +372,6 @@ class SubmitDurationButtonView(View):
                 temp_ = temp_[-1] if temp_[-1] else temp_[-2]
                 value = value.replace(temp_, f"Auction ends at :date: <t:{int(end_date.timestamp())}:f>")
             new_embed.set_field_at(-4, name=new_embed.fields[-4].name, value=value, inline=False)
-            await self.prev_interaction.message.edit(embed=new_embed, attachments=[])
 
         bid_button = None
         auction_control_button = None
@@ -382,7 +381,10 @@ class SubmitDurationButtonView(View):
             if "auction_control_button" in child.custom_id:
                 auction_control_button = child
 
-        if bid_button:
+            if bid_button and auction_control_button:
+                break
+
+        if bid_button and auction_control_button:
             if bid_button.disabled:
                 bid_button.disabled = False
                 bid_button.style = ButtonStyle.success
@@ -396,7 +398,10 @@ class SubmitDurationButtonView(View):
                 Database.close_auction(auction_id)
                 await interaction.response.send_message(f"Auction **{auction_name}** has ended!", ephemeral=False)
 
-            await self.prev_interaction.message.edit(view=self.parent_view)
+            new_embed.set_thumbnail(url=f'attachment://gavel_icon.png')
+            await self.prev_interaction.message.edit(embed=new_embed, view=self.parent_view)
+        else:
+            logger.warning("bid_button or auction_control_button not found!")
 
         await self.message.delete()
 
