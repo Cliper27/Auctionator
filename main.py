@@ -249,6 +249,7 @@ async def on_message_delete(message) -> None:
 
 
 def main() -> None:
+    os.makedirs("logs", exist_ok=True)
     handler = RotatingFileHandler(
         filename='logs/auctionator.log',
         encoding='utf-8',

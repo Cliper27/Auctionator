@@ -1,5 +1,6 @@
 import sqlite3
 
+
 def main() -> None:
     conn = sqlite3.connect("../auctionator.db")
     cursor = conn.cursor()
@@ -13,6 +14,7 @@ def main() -> None:
     print("Database schema loaded successfully!")
 
     conn.close()
+
 
 if __name__ == '__main__':
     main()
