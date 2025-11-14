@@ -1,4 +1,4 @@
-from discord import Interaction, SelectOption, ButtonStyle
+from discord import Interaction, SelectOption, ButtonStyle, InteractionMessage
 from discord.ui import View, Select, Modal, TextInput, Button, button
 
 from .auction_types import ALLOWED_TYPES
@@ -6,18 +6,18 @@ from .auction_modal import AuctionModal
 
 
 class SelectAuctionTypeView(View):
-    def __init__(self, auction_generic_params: dict, message=None):
+    def __init__(self, auction_generic_params: dict, message: InteractionMessage | None = None):
         super().__init__()
-        self.selected_auction_type = None
+        self.selected_auction_type: str | None = None
         self.message = message
         self.auction_generic_params = auction_generic_params
         self.add_item(SelectAuctionType(self))
 
 
 class SelectAuctionType(Select):
-    def __init__(self, parent_view: View):
+    def __init__(self, parent_view: SelectAuctionTypeView):
         self.parent_view = parent_view
-        options = [SelectOption(label=k, description=v) for k,v in ALLOWED_TYPES.items()]
+        options = [SelectOption(label=k, description=v) for k, v in ALLOWED_TYPES.items()]
         super().__init__(placeholder="Choose an option...", options=options, min_values=1, max_values=1)
 
     async def callback(self, interaction: Interaction):
@@ -26,11 +26,13 @@ class SelectAuctionType(Select):
             await interaction.response.send_modal(RollParametersModal(self.parent_view))
         elif self.values[0].lower() == "english":
             await interaction.response.send_modal(EnglishParametersModal(self.parent_view))
-        await self.parent_view.message.delete()
+
+        if self.parent_view.message is not None:
+            await self.parent_view.message.delete()
 
 
 class EnglishParametersModal(Modal, title="English Auction Parameters"):
-    def __init__(self, parent_view):
+    def __init__(self, parent_view: SelectAuctionTypeView):
         super().__init__()
         self.parent_view = parent_view
         self.starting_price = TextInput(
@@ -52,10 +54,16 @@ class EnglishParametersModal(Modal, title="English Auction Parameters"):
         min_bid_increment = float(self.min_bid_increment.value)
         starting_price = float(self.starting_price.value)
         if min_bid_increment < 0:
-            await interaction.response.send_message("Error: Minimum bidding increment must be equal or greater than 0.", ephemeral=True)
+            await interaction.response.send_message(
+                "Error: Minimum bidding increment must be equal or greater than 0.",
+                ephemeral=True
+            )
             return
         self.parent_view.auction_generic_params['auction_type'] = self.parent_view.selected_auction_type
-        self.parent_view.auction_generic_params['auction_params'] = {"min_bid_increment": min_bid_increment, "starting_price": starting_price}
+        self.parent_view.auction_generic_params['auction_params'] = {
+            "min_bid_increment": min_bid_increment,
+            "starting_price": starting_price
+        }
 
         intermediate_button_view = IntermediateButtonView(self.parent_view)
         await interaction.response.send_message(
@@ -68,7 +76,7 @@ class EnglishParametersModal(Modal, title="English Auction Parameters"):
 
 
 class RollParametersModal(Modal, title="Roll Auction Parameters"):
-    def __init__(self, parent_view):
+    def __init__(self, parent_view: SelectAuctionTypeView):
         super().__init__()
         self.parent_view = parent_view
 
@@ -91,7 +99,10 @@ class RollParametersModal(Modal, title="Roll Auction Parameters"):
         min_value = int(self.min_value.value)
         max_value = int(self.max_value.value)
         if min_value >= max_value:
-            await interaction.response.send_message("Error: Minimum value must be less than maximum value.", ephemeral=True)
+            await interaction.response.send_message(
+                "Error: Minimum value must be less than maximum value.",
+                ephemeral=True
+            )
             return
         self.parent_view.auction_generic_params['auction_type'] = self.parent_view.selected_auction_type
         self.parent_view.auction_generic_params['auction_params'] = {"min_value": min_value, "max_value": max_value}
@@ -102,20 +113,24 @@ class RollParametersModal(Modal, title="Roll Auction Parameters"):
             view=intermediate_button_view,
             ephemeral=True
         )
-        message = await interaction.original_response()
+        message: InteractionMessage = await interaction.original_response()
         intermediate_button_view.message = message
 
 
 class IntermediateButtonView(View):
-    def __init__(self, parent_view, message=None):
+    def __init__(self, parent_view: SelectAuctionTypeView, message: InteractionMessage | None = None):
         super().__init__()
         self.parent_view = parent_view
         self.message = message
 
     @button(label="Continue", style=ButtonStyle.primary)
     async def continue_button(self, interaction: Interaction, button_: Button):
+        if self.message is None:
+            await interaction.response.send_message(
+                "Something went wrong...",
+                ephemeral=True
+            )
+            return
         self.parent_view.auction_generic_params["channel"] = self.message.channel
         await interaction.response.send_modal(AuctionModal(**self.parent_view.auction_generic_params))
         await self.message.delete()
-
-
