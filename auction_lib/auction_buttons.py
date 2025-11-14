@@ -18,6 +18,10 @@ class BidButton(ui.Button):
         super().__init__(label="Bid", style=style, disabled=disabled, custom_id=custom_id)
 
     async def callback(self, interaction: Interaction):
+        if interaction.message is None:
+            logger.error("interaction.message is None in BidButton")
+            await interaction.response.send_message("Something went wrong...", ephemeral=True)
+            return
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
         auction_type = auction_data["auction"]["type"]
         auction_id = auction_data["auction"]["id"]
@@ -32,7 +36,10 @@ class BidButton(ui.Button):
 
             await interaction.response.defer()
 
-            bid = Bid(interaction.user, random.randint(auction_params["min_value"], auction_params["max_value"]), auction_id)
+            bid = Bid(
+                interaction.user,
+                random.randint(auction_params["min_value"], auction_params["max_value"]), auction_id
+            )
             bids = auction_data["bids"] + [{"amount": bid.amount, "author_id": bid.author.id}]
             highest_amount = max([b["amount"] for b in bids])
             winning_amounts = [b["amount"] for b in bids if b["amount"] == highest_amount]
@@ -52,6 +59,7 @@ class BidButton(ui.Button):
             await interaction.message.edit(embed=new_embed, attachments=[])
         elif auction_type == 'english':
             await interaction.response.send_modal(EnglishBidAmountModal(auction_data))
+
 
 class EnglishBidAmountModal(Modal, title="Bid amount"):
     def __init__(self, auction_data):
@@ -81,17 +89,25 @@ class EnglishBidAmountModal(Modal, title="Bid amount"):
         if not self.auction_data["bids"]:
             highest_amount = 0
             if self.bid_amount < starting_price:
-                await interaction.response.send_message(f"Error: Bid amount must be greater or equal than the starting price.",
-                                                        ephemeral=True)
+                await interaction.response.send_message(
+                    "Error: Bid amount must be greater or equal than the starting price.",
+                    ephemeral=True
+                )
                 return
         else:
             highest_amount = max([b["amount"] for b in self.auction_data["bids"]])
 
         if self.bid_amount <= highest_amount:
-            await interaction.response.send_message(f"Error: Bid amount must be greater than the previous.", ephemeral=True)
+            await interaction.response.send_message(
+                "Error: Bid amount must be greater than the previous.",
+                ephemeral=True
+            )
             return
         if self.bid_amount < (highest_amount + min_bid_increment):
-            await interaction.response.send_message(f"Error: The minimum bidding increment is {min_bid_increment}.", ephemeral=True)
+            await interaction.response.send_message(
+                f"Error: The minimum bidding increment is {min_bid_increment}.",
+                ephemeral=True
+            )
             return
 
         submit_bid_button_view = SubmitAmountButtonView(interaction, self.bid_amount, self.auction_data)
@@ -103,8 +119,15 @@ class EnglishBidAmountModal(Modal, title="Bid amount"):
         message = await interaction.original_response()
         submit_bid_button_view.message = message
 
+
 class SubmitAmountButtonView(View):
-    def __init__(self, prev_interaction: Interaction, bid_amount: float | int, auction_data: dict, message: Message | None=None):
+    def __init__(
+            self,
+            prev_interaction: Interaction,
+            bid_amount: float | int,
+            auction_data: dict,
+            message: Message | None = None
+    ):
         super().__init__()
         self.prev_interaction = prev_interaction
         self.bid_amount = bid_amount
@@ -113,13 +136,20 @@ class SubmitAmountButtonView(View):
 
     @button(label="Submit", style=ButtonStyle.success)
     async def submit_button(self, interaction: Interaction, button_: Button):
+        if self.prev_interaction.message is None:
+            logger.error("self.prev_interaction.message is None in SubmitAmoutButtonView.submit_button")
+            await interaction.response.send_message(
+                "Something went wrong...",
+                ephemeral=True
+            )
+            return
         bid = Bid(interaction.user, self.bid_amount, self.auction_data["auction"]["id"])
         bids = self.auction_data["bids"] + [{"amount": bid.amount, "author_id": bid.author.id}]
         bids = sorted(bids, key=lambda x: x["amount"], reverse=True)
         value_usr, value_bid = '', ''
         for i, b in enumerate(bids):
             a = int(b["amount"]) if b["amount"].is_integer() else b["amount"]
-            if i==0:
+            if i == 0:
                 value_usr += f'<@{b["author_id"]}> 🏆\n'
                 value_bid += f'`{a}`\n'
             else:
@@ -131,13 +161,23 @@ class SubmitAmountButtonView(View):
         new_embed.set_field_at(-2, name="", value=value_usr, inline=True)
         new_embed.set_field_at(-1, name="", value=value_bid, inline=True)
         await self.prev_interaction.message.edit(embed=new_embed, attachments=[])
-        await self.message.delete()
+        if self.message is not None:
+            await self.message.delete()
+
 
 class BreakTieButton(ui.Button):
     def __init__(self, custom_id=None):
         super().__init__(label="Break tie", style=ButtonStyle.primary, disabled=False, custom_id=custom_id)
 
     async def callback(self, interaction: Interaction):
+        if interaction.message is None:
+            logger.error("interaction.message is None in BreakTieButton")
+            await interaction.response.send_message(
+                "Something went wrong...",
+                ephemeral=True
+            )
+            return
+
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
         auction_type = auction_data["auction"]["type"]
         auction_id = auction_data["auction"]["id"]
@@ -148,6 +188,12 @@ class BreakTieButton(ui.Button):
         new_embed = interaction.message.embeds[0]
         value_usr = new_embed.fields[-2].value
         value_bid = new_embed.fields[-1].value
+
+        if value_usr is None:
+            value_usr = ''
+        if value_bid is None:
+            value_bid = ''
+
         if auction_type == 'roll':
             old_bids = auction_data["bids"]
             tie_breakers = [b["tie_breaker"] for b in old_bids]
@@ -177,8 +223,10 @@ class BreakTieButton(ui.Button):
 
                 lines_usr = value_usr.split("\n")
                 lines_bid = value_bid.split("\n")
-                if not lines_usr[-1]: lines_usr = lines_usr[:-1]
-                if not lines_bid[-1]: lines_bid = lines_bid[:-1]
+                if not lines_usr[-1]:
+                    lines_usr = lines_usr[:-1]
+                if not lines_bid[-1]:
+                    lines_bid = lines_bid[:-1]
                 updated_lines_usr = []
                 updated_lines_bid = []
                 for line_usr, line_bid, old_b in zip(lines_usr, lines_bid, old_bids):
@@ -188,7 +236,7 @@ class BreakTieButton(ui.Button):
                             if new_b["author_id"] == old_b["author_id"]:
                                 line_bid = f"{line_bid}, `{int(new_b['amount'])}`"
                                 if new_b["author_id"] in new_winning_bids_authors:
-                                    line_usr += f"🏆"
+                                    line_usr += "🏆"
                     updated_lines_usr.append(line_usr)
                     updated_lines_bid.append(line_bid)
                 value_usr = "\n".join(updated_lines_usr)
@@ -205,6 +253,14 @@ class DeleteButton(ui.Button):
         super().__init__(label="Delete Auction", style=ButtonStyle.secondary, custom_id=custom_id)
 
     async def callback(self, interaction: Interaction):
+        if interaction.message is None:
+            logger.error("interaction.message is None in DeleteButton")
+            await interaction.response.send_message(
+                "Something went wrong...",
+                ephemeral=True
+            )
+            return
+
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
         author_id = auction_data["auction"]["author_id"]
 
@@ -235,19 +291,31 @@ class ConfirmationView(View):
     async def yes_button(self, interaction: Interaction, button_: Button):
         message_id = self.auction_data["auction"]["message_id"]
         channel = interaction.channel
+        if channel is None:
+            logger.error("channel is None in ConfirmationView.yes_button")
+            await interaction.response.send_message(
+                "Something went wrong...",
+                ephemeral=True
+            )
+            return
         try:
             message = await channel.fetch_message(message_id)
             Database.delete_auction_by_message_id(message_id)
             await message.delete()
-            await self.message.delete()
-            await interaction.response.send_message(f"Auction **{self.auction_data['auction']['name']}** has been deleted!", ephemeral=False)
+            if self.message is not None:
+                await self.message.delete()
+            await interaction.response.send_message(
+                f"Auction **{self.auction_data['auction']['name']}** has been deleted!",
+                ephemeral=False
+            )
         except NotFound as e:
             logger.exception("Auction message not found!")
             logger.exception(e)
 
     @button(label="No, not yet!", style=ButtonStyle.danger)
     async def no_button(self, interaction: Interaction, button_: Button):
-        await self.message.delete()
+        if self.message is not None:
+            await self.message.delete()
 
 
 class AuctionControlButton(ui.Button):
@@ -255,8 +323,15 @@ class AuctionControlButton(ui.Button):
         label = "End Auction" if start == "open" else "Start Auction"
         super().__init__(label=label, style=ButtonStyle.primary, custom_id=custom_id)
 
-
     async def callback(self, interaction: Interaction):
+        if interaction.message is None:
+            logger.error("interaction.message is None in AuctionControlButton")
+            await interaction.response.send_message(
+                "Something went wrong...",
+                ephemeral=True
+            )
+            return
+
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
         auction_id = auction_data["auction"]["id"]
         author_id = auction_data["auction"]["author_id"]
@@ -270,6 +345,14 @@ class AuctionControlButton(ui.Button):
         owner_id = interaction.guild.owner_id
         if interaction.user.id not in [author_id, owner_id]:
             await interaction.response.send_message("You are not authorized to control this auction!", ephemeral=True)
+            return
+
+        if self.view is None:
+            logger.error("self.view is None in AuctionControlButton")
+            await interaction.response.send_message(
+                "Something went wrong...",
+                ephemeral=True
+            )
             return
 
         if self.label == "Start Auction":
@@ -289,6 +372,7 @@ class AuctionControlButton(ui.Button):
                 await interaction.response.send_message(f"Auction **{auction_name}** has ended!", ephemeral=False)
 
                 await interaction.message.edit(view=self.view)
+
 
 class AuctionDurationModal(Modal, title="Duration (leave all at 0 for manual control)"):
     def __init__(self, parent_view: View, auction_data: dict):
@@ -328,11 +412,18 @@ class AuctionDurationModal(Modal, title="Duration (leave all at 0 for manual con
             return
 
         if self.days < 0 or self.hours < 0 or self.minutes < 0:
-            logger.warning(f"Error: Negative values are not allowed: {self.days = }, {self.hours = }, {self.minutes = }")
+            logger.warning(f"Error: Negative values are not allowed: {self.days}d {self.hours}h {self.minutes}m")
             await interaction.response.send_message("Error: Negative values are not allowed.", ephemeral=True)
             return
 
-        submit_duration_button_view = SubmitDurationButtonView(interaction, self.parent_view, self.auction_data, self.days, self.hours, self.minutes)
+        submit_duration_button_view = SubmitDurationButtonView(
+            interaction,
+            self.parent_view,
+            self.auction_data,
+            self.days,
+            self.hours,
+            self.minutes
+        )
         await interaction.response.send_message(
             "",
             view=submit_duration_button_view,
@@ -343,7 +434,16 @@ class AuctionDurationModal(Modal, title="Duration (leave all at 0 for manual con
 
 
 class SubmitDurationButtonView(View):
-    def __init__(self, prev_interaction: Interaction, parent_view: View, auction_data: dict, days: int, hours: int, minutes: int, message=None):
+    def __init__(
+            self,
+            prev_interaction: Interaction,
+            parent_view: View,
+            auction_data: dict,
+            days: int,
+            hours: int,
+            minutes: int,
+            message=None
+    ):
         super().__init__()
         self.prev_interaction = prev_interaction
         self.parent_view = parent_view
@@ -355,6 +455,14 @@ class SubmitDurationButtonView(View):
 
     @button(label="Submit", style=ButtonStyle.success)
     async def submit_button(self, interaction: Interaction, button_: Button):
+        if self.prev_interaction.message is None:
+            logger.error("self.prev_interaction.message is None in SubmitDurationButtonView.submit_button")
+            await interaction.response.send_message(
+                "Something went wrong...",
+                ephemeral=True
+            )
+            return
+
         auction_id = self.auction_data["auction"]["id"]
         auction_name = self.auction_data["auction"]["name"]
         new_embed = self.prev_interaction.message.embeds[0]
@@ -365,6 +473,9 @@ class SubmitDurationButtonView(View):
             Database.insert_end_time(auction_id, end_date)
 
             value = new_embed.fields[-4].value
+            if value is None:
+                value = ''
+
             if "Auction ends at :date:" not in value:
                 value += f"\nAuction ends at :date: <t:{int(end_date.timestamp())}:f>"
             else:
@@ -398,12 +509,13 @@ class SubmitDurationButtonView(View):
                 Database.close_auction(auction_id)
                 await interaction.response.send_message(f"Auction **{auction_name}** has ended!", ephemeral=False)
 
-            new_embed.set_thumbnail(url=f'attachment://gavel_icon.png')
+            new_embed.set_thumbnail(url='attachment://gavel_icon.png')
             await self.prev_interaction.message.edit(embed=new_embed, view=self.parent_view)
         else:
             logger.warning("bid_button or auction_control_button not found!")
 
-        await self.message.delete()
+        if self.message is not None:
+            await self.message.delete()
 
 
 def calc_end_date(days: int, hours: int, minutes: int) -> datetime:
