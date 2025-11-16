@@ -20,7 +20,7 @@ https://discordbotlist.com/bots/auctionator
 To host the bot yourself, follow these steps:
 
 ### 1. Install dependencies
-- [Python](https://www.python.org/) 3.13
+- [Python](https://www.python.org/) 3.12
 - `pip install -r requirements.txt`
 
 ### 2. Create the database
