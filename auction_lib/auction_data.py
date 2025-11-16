@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Optional
 import logging
 
-from discord import Message, Attachment, User
+from discord import Message, Attachment, User, Member
 
 from .auction_types import ALLOWED_TYPES, Bid, Roll, English
 from sqlite_db import Database
@@ -16,7 +16,7 @@ class Auction:
     name: str
     auction_type_name: str
     auction_params: dict
-    author: User
+    author: User | Member
     message_: Message | None = None
     image: Optional[Attachment] = None
     url: Optional[str] = None

@@ -2,14 +2,14 @@ from dataclasses import dataclass
 from typing import Final, ClassVar
 from datetime import datetime
 
-from discord import User
+from discord import User, Member
 
 from sqlite_db import Database
 
 
 @dataclass
 class Bid:
-    author: User
+    author: User | Member
     amount: float | int
     auction_id: int
 

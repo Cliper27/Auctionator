@@ -1,7 +1,7 @@
 from typing import Optional
 import logging
 
-from discord import Interaction, ui, Embed, TextStyle, Attachment, File, TextChannel, User
+from discord import Interaction, ui, Embed, TextStyle, Attachment, File, TextChannel, User, Member
 from discord.ext import commands
 import discord.utils
 
@@ -18,7 +18,7 @@ class AuctionModal(ui.Modal, title="Create Auction"):
     def __init__(
         self, name: str,
         bot: commands.Bot,
-        author: User,
+        author: User | Member,
         auction_type: str,
         channel: TextChannel,
         auction_params: Optional[dict] = None,
