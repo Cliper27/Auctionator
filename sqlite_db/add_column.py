@@ -1,9 +1,8 @@
-
-
 import sqlite3
 
 table = "auction"
 column = "ends_at"
+
 
 def main() -> None:
     conn = sqlite3.connect("../auctionator.db")
@@ -14,6 +13,7 @@ def main() -> None:
     print(f"Column {column} inserted successfully into {table}")
 
     conn.close()
+
 
 if __name__ == '__main__':
     main()
