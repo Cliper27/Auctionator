@@ -30,6 +30,7 @@ class Roll:
     )  # max 100 chars before '\n'
 
     def __init__(self, min_value: int = 1, max_value: int = 100):
+        self.auction_id: int | None = None
         self.min_value = min_value
         self.max_value = max_value
         self.description: str = (
@@ -46,6 +47,7 @@ class English:
     )  # max 100 chars before '\n'
 
     def __init__(self, min_bid_increment: float = 0.0, starting_price: float = 0.0):
+        self.auction_id: int | None = None
         self.min_bid_increment = min_bid_increment
         self.starting_price = starting_price
         self.description: str = (
