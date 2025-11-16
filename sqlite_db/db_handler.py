@@ -454,8 +454,8 @@ class Database:
         if auction.auction_type_name == 'english':
             param_values = {
                 "auction_id": auction_id,
-                "min_bid_increment": auction.auction.min_bid_increment,  # type:ignore[attr]
-                "starting_price": auction.auction.starting_price  # type:ignore[attr]
+                "min_bid_increment": auction.auction.min_bid_increment,  # pyright: ignore[reportAttributeAccessIssue]
+                "starting_price": auction.auction.starting_price  # pyright: ignore[reportAttributeAccessIssue]
             }
             cursor.execute(
                 "INSERT INTO english_params (auction_id, min_bid_increment, starting_price) "
@@ -465,8 +465,8 @@ class Database:
         elif auction.auction_type_name == 'roll':
             param_values = {
                 "auction_id": auction_id,
-                "min_value": auction.auction.min_value,  # type:ignore[attr]
-                "max_value": auction.auction.max_value  # type:ignore[attr]
+                "min_value": auction.auction.min_value,  # pyright: ignore[reportAttributeAccessIssue]
+                "max_value": auction.auction.max_value  # pyright: ignore[reportAttributeAccessIssue]
             }
             cursor.execute(
                 "INSERT INTO roll_params (auction_id, min_value, max_value) "

@@ -22,7 +22,13 @@ class BidButton(ui.Button):
             logger.error("interaction.message is None in BidButton")
             await interaction.response.send_message("Something went wrong...", ephemeral=True)
             return
+
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
+        if auction_data is None:
+            logger.error("auction_data is None in BidButton")
+            await interaction.response.send_message("Something went wrong...", ephemeral=True)
+            return
+
         auction_type = auction_data["auction"]["type"]
         auction_id = auction_data["auction"]["id"]
         auction_params = auction_data[f"{auction_type}_params"]
@@ -179,6 +185,11 @@ class BreakTieButton(ui.Button):
             return
 
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
+        if auction_data is None:
+            logger.error("auction_data is None in BreakTieButton")
+            await interaction.response.send_message("Something went wrong...", ephemeral=True)
+            return
+
         auction_type = auction_data["auction"]["type"]
         auction_id = auction_data["auction"]["id"]
         auction_params = auction_data[f"{auction_type}_params"]
@@ -208,7 +219,7 @@ class BreakTieButton(ui.Button):
                     new_amount = random.randint(auction_params["min_value"], auction_params["max_value"])
                     bid_id = Database.insert_bid(
                         b["author_id"],
-                        Database.get_author_name(b["author_id"]),
+                        Database.get_author_name(b["author_id"]) or '',
                         new_amount,
                         auction_id,
                         tie_breaker=1
@@ -262,6 +273,11 @@ class DeleteButton(ui.Button):
             return
 
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
+        if auction_data is None:
+            logger.error("auction_data is None in DeleteButton")
+            await interaction.response.send_message("Something went wrong...", ephemeral=True)
+            return
+
         author_id = auction_data["auction"]["author_id"]
 
         if interaction.guild is None:
@@ -299,7 +315,7 @@ class ConfirmationView(View):
             )
             return
         try:
-            message = await channel.fetch_message(message_id)
+            message = await channel.fetch_message(message_id)  # pyright: ignore[reportAttributeAccessIssue]
             Database.delete_auction_by_message_id(message_id)
             await message.delete()
             if self.message is not None:
@@ -333,6 +349,11 @@ class AuctionControlButton(ui.Button):
             return
 
         auction_data = Database.get_auction_by_message_id(interaction.message.id)
+        if auction_data is None:
+            logger.error("auction_data is None in AuctionControlButton")
+            await interaction.response.send_message("Something went wrong...", ephemeral=True)
+            return
+
         auction_id = auction_data["auction"]["id"]
         author_id = auction_data["auction"]["author_id"]
         auction_name = auction_data["auction"]["name"]
@@ -487,25 +508,25 @@ class SubmitDurationButtonView(View):
         bid_button = None
         auction_control_button = None
         for child in self.parent_view.children:
-            if "bid_button" in child.custom_id:
+            if "bid_button" in child.custom_id:  # pyright: ignore[reportAttributeAccessIssue]
                 bid_button = child
-            if "auction_control_button" in child.custom_id:
+            if "auction_control_button" in child.custom_id:  # pyright: ignore[reportAttributeAccessIssue]
                 auction_control_button = child
 
             if bid_button and auction_control_button:
                 break
 
         if bid_button and auction_control_button:
-            if bid_button.disabled:
-                bid_button.disabled = False
-                bid_button.style = ButtonStyle.success
-                auction_control_button.label = "End Auction"
+            if bid_button.disabled:  # pyright: ignore[reportAttributeAccessIssue]
+                bid_button.disabled = False  # pyright: ignore[reportAttributeAccessIssue]
+                bid_button.style = ButtonStyle.success  # pyright: ignore[reportAttributeAccessIssue]
+                auction_control_button.label = "End Auction"  # pyright: ignore[reportAttributeAccessIssue]
                 Database.open_auction(auction_id)
                 await interaction.response.send_message(f"Auction **{auction_name}** has started!", ephemeral=False)
             else:
-                bid_button.disabled = True
-                bid_button.style = ButtonStyle.danger
-                auction_control_button.label = "Start Auction"
+                bid_button.disabled = True  # pyright: ignore[reportAttributeAccessIssue]
+                bid_button.style = ButtonStyle.danger  # pyright: ignore[reportAttributeAccessIssue]
+                auction_control_button.label = "Start Auction"  # pyright: ignore[reportAttributeAccessIssue]
                 Database.close_auction(auction_id)
                 await interaction.response.send_message(f"Auction **{auction_name}** has ended!", ephemeral=False)
 

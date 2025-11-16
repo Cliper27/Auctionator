@@ -49,9 +49,9 @@ class AuctionModal(ui.Modal, title="Create Auction"):
                                    required=True))
 
     async def on_submit(self, interaction: Interaction) -> None:
-        url = self.children[0].value or None
-        description = self.children[1].value or None
-        channel_name = self.children[2].value or None
+        url = self.children[0].value or None  # pyright: ignore[reportAttributeAccessIssue]
+        description = self.children[1].value or None  # pyright: ignore[reportAttributeAccessIssue]
+        channel_name = self.children[2].value or None  # pyright: ignore[reportAttributeAccessIssue]
 
         if not channel_name:
             await interaction.response.send_message("❌ You must specify a valid channel.", ephemeral=True)

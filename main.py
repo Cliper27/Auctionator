@@ -176,7 +176,7 @@ async def check_auctions():
         channel = bot.get_channel(auction_data["message"]["channel_id"])
         if channel:
             try:
-                message = await channel.fetch_message(  # type: ignore
+                message = await channel.fetch_message(  # pyright: ignore[reportAttributeAccessIssue]
                     auction_data["message"]["id"]
                 )
                 buttons_view = regenerate_buttons(auction_data["auction"])
@@ -237,7 +237,7 @@ async def on_ready() -> None:
         channel = bot.get_channel(m["channel_id"])
         if channel:
             try:
-                message = await channel.fetch_message(m["id"])  # type: ignore
+                message = await channel.fetch_message(m["id"])  # pyright: ignore[reportAttributeAccessIssue]
                 buttons_view = regenerate_buttons(au)
                 await message.edit(view=buttons_view)  # Reattach buttons
                 bot.add_view(buttons_view)  # Register the view globally
