@@ -1,6 +1,7 @@
 from typing import Optional
+import logging
 
-from discord import Interaction, ui, Embed, TextStyle, Attachment, File, TextChannel
+from discord import Interaction, ui, Embed, TextStyle, Attachment, File, TextChannel, User
 from discord.ext import commands
 import discord.utils
 
@@ -10,14 +11,19 @@ from .auction_types import Roll
 from .auction_buttons import BidButton, BreakTieButton, AuctionControlButton, DeleteButton
 
 
+logger = logging.getLogger("auctionator")
+
+
 class AuctionModal(ui.Modal, title="Create Auction"):
-    def __init__(self, name: str,
-                 bot: commands.Bot,
-                 author: Interaction.user,
-                 auction_type: str,
-                 channel: TextChannel,
-                 auction_params: dict = None,
-                 image: Optional[Attachment] = None) -> None:
+    def __init__(
+        self, name: str,
+        bot: commands.Bot,
+        author: User,
+        auction_type: str,
+        channel: TextChannel,
+        auction_params: Optional[dict] = None,
+        image: Optional[Attachment] = None
+    ) -> None:
         super().__init__()
         self.name = name
         self.bot = bot
@@ -43,7 +49,6 @@ class AuctionModal(ui.Modal, title="Create Auction"):
                                    required=True))
 
     async def on_submit(self, interaction: Interaction) -> None:
-        image = self.image
         url = self.children[0].value or None
         description = self.children[1].value or None
         channel_name = self.children[2].value or None
@@ -55,9 +60,19 @@ class AuctionModal(ui.Modal, title="Create Auction"):
         if channel_name.startswith("#"):
             channel_name = channel_name[1:]
 
+        if interaction.guild is None:
+            logger.error("interaction.guild is None in AuctionModal")
+            await interaction.response.send_message("Something went wrong...", ephemeral=True)
+            return
+
         channel = discord.utils.get(interaction.guild.text_channels, name=channel_name)
         if not channel:
             await interaction.response.send_message("❌ Channel not found.", ephemeral=True)
+            return
+
+        if self.auction_params is None:
+            logger.error("self.auction_params is None in AuctionModal")
+            await interaction.response.send_message("Something went wrong...", ephemeral=True)
             return
 
         thumbnail_file = File(f"./resources/{self.thumbnail_image}", filename=self.thumbnail_image)
@@ -79,7 +94,7 @@ class AuctionModal(ui.Modal, title="Create Auction"):
             self.embed.add_field(name=f"{self.auction_type}",
                                  value=au.description,
                                  inline=False)
-        if image:
+        if self.image:
             self.embed.set_image(url=self.image.url)
         if url:
             self.embed.add_field(name="URL", value=url, inline=False)
@@ -92,7 +107,7 @@ class AuctionModal(ui.Modal, title="Create Auction"):
                                     self.auction_type,
                                     self.auction_params,
                                     self.author,
-                                    image=image,
+                                    image=self.image,
                                     url=url,
                                     description=description)
         auction_id = self.auction_data.auction.auction_id
