@@ -109,6 +109,11 @@ async def list_(interaction: Interaction) -> None:
         return
 
     result = Database.get_auctions_in_server(interaction.guild.id)
+    if result is None:
+        logger.error("result is None in command list_")
+        await interaction.response.send_message("Something went wrong...", ephemeral=True)
+        return
+
     s = ''
     for au in result:
         msg_url = f"[{au['name']}]({au['message_url']})"
@@ -159,6 +164,9 @@ async def help_(interaction: Interaction):
 @tasks.loop(seconds=60)
 async def check_auctions():
     expired_auctions = Database.get_expired_auctions()
+    if expired_auctions is None:
+        logger.error("expired_auctions is None check_auctions")
+        return
 
     for auction_data in expired_auctions:
         auction_id = auction_data["auction"]["id"]
@@ -214,9 +222,17 @@ async def on_ready() -> None:
     print(f'{bot.user} v{VERSION} is now running!')
 
     messages = Database.get_all_messages()
+    if messages is None:
+        logger.error("messages is None in on_ready")
+        return
+
     auctions = Database.get_auctions_data_from_message_ids(
         [m["id"] for m in messages]
     )
+    if auctions is None:
+        logger.error("auctions is None in on_ready")
+        return
+
     for m, au in zip(messages, auctions):
         channel = bot.get_channel(m["channel_id"])
         if channel:
