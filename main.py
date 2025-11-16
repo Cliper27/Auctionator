@@ -5,45 +5,87 @@ from typing import Final, Optional
 from datetime import datetime
 
 from dotenv import load_dotenv
-from discord import Intents, Interaction, Attachment, Embed, NotFound, ui, Forbidden
+from discord import (
+    Intents,
+    Interaction,
+    Attachment,
+    Embed,
+    NotFound,
+    ui,
+    Forbidden
+)
 from discord.ext import commands, tasks
 
-from auction_lib import SelectAuctionTypeView, ALLOWED_TYPES, BidButton, BreakTieButton, \
-    AuctionControlButton, DeleteButton
+from auction_lib import (
+    SelectAuctionTypeView,
+    ALLOWED_TYPES,
+    BidButton,
+    BreakTieButton,
+    AuctionControlButton,
+    DeleteButton
+)
 from sqlite_db import Database
 
 logger = logging.getLogger("auctionator")
 
 load_dotenv()
-TOKEN: Final[str] = os.getenv('DISCORD_TOKEN')
+TOKEN: Final[str] = os.getenv('DISCORD_TOKEN', '')
 COMMAND_PREFIX: Final[str] = '/'
 VERSION = "1.5"
 
 intents: Intents = Intents.default()
 intents.message_content = True  # NOQA
-bot: commands.Bot = commands.Bot(command_prefix=COMMAND_PREFIX, intents=intents)
+bot: commands.Bot = commands.Bot(
+    command_prefix=COMMAND_PREFIX,
+    intents=intents
+)
 
 
 def regenerate_buttons(auction: dict):
     auction_id = auction["id"]
     state = auction["state"]
     if auction["ends_at"]:
-        if datetime.now() >= datetime.strptime(auction["ends_at"], "%Y-%m-%d %H:%M:%S"):
+        if datetime.now() >= datetime.strptime(
+            auction["ends_at"], "%Y-%m-%d %H:%M:%S"
+        ):
             Database.close_auction(auction_id)
             state = "close"
 
     buttons_view = ui.View(timeout=None)
-    buttons_view.add_item(BidButton(custom_id=f"bid_button:{auction_id}", start=state))
+    buttons_view.add_item(
+        BidButton(
+            custom_id=f"bid_button:{auction_id}",
+            start=state
+        )
+    )
     if auction["type"] == 'roll':
-        buttons_view.add_item(BreakTieButton(custom_id=f"break_tie_button:{auction_id}"))
-    buttons_view.add_item(AuctionControlButton(custom_id=f"auction_control_button:{auction_id}", start=state))
-    buttons_view.add_item(DeleteButton(custom_id=f"delete_button:{auction_id}"))
+        buttons_view.add_item(
+            BreakTieButton(
+                custom_id=f"break_tie_button:{auction_id}"
+            )
+        )
+    buttons_view.add_item(
+        AuctionControlButton(
+            custom_id=f"auction_control_button:{auction_id}",
+            start=state
+        )
+    )
+    buttons_view.add_item(
+        DeleteButton(
+            custom_id=f"delete_button:{auction_id}"
+        )
+    )
     return buttons_view
 
 
 @bot.tree.command(name="create_auction",
                   description="Create a new auction.")
-async def create(interaction: Interaction, *, auction_name: str, image: Optional[Attachment] = None) -> None:
+async def create(
+    interaction: Interaction,
+    *,
+    auction_name: str,
+    image: Optional[Attachment] = None
+) -> None:
     auction_generic_params = {'name': auction_name,
                               'bot': bot,
                               'author': interaction.user,
@@ -59,7 +101,19 @@ async def create(interaction: Interaction, *, auction_name: str, image: Optional
 @bot.tree.command(name="list_auctions",
                   description="List all currently open auctions.")
 async def list_(interaction: Interaction) -> None:
+    if interaction.guild is None:
+        logger.error("interaction.guild is None in list command.")
+        await interaction.response.send_message(
+            "Something went wrong!", ephemeral=True
+        )
+        return
+
     result = Database.get_auctions_in_server(interaction.guild.id)
+    if result is None:
+        logger.error("result is None in command list_")
+        await interaction.response.send_message("Something went wrong...", ephemeral=True)
+        return
+
     s = ''
     for au in result:
         msg_url = f"[{au['name']}]({au['message_url']})"
@@ -71,28 +125,38 @@ async def list_(interaction: Interaction) -> None:
 
 @bot.tree.command(name="help", description="Lists all available commands")
 async def help_(interaction: Interaction):
-    embed = Embed(title='Hello there!',
-                  color=0x583c2c,
-                  description="I'm a bot that handles auctions. "
-                              "You can create an auction with the command "
-                              "```/create_auction <aucton_name> <image(optional)>``` "
-                              "The resulting auction will have:\n"
-                              " - a `Bid` button,\n"
-                              " - a `Start/End auction` button to allow/disallow additional bids,\n"
-                              " - a `Delete auction` button,\n"
-                              " - and, depending on the type of auction, a `Break tie` button.\n")
+    embed = Embed(
+        title='Hello there!',
+        color=0x583c2c,
+        description="I'm a bot that handles auctions. "
+        "You can create an auction with the command "
+        "```/create_auction <aucton_name> <image(optional)>``` "
+        "The resulting auction will have:\n"
+        " - a `Bid` button,\n"
+        " - a `Start/End auction` button to allow/disallow additional bids,\n"
+        " - a `Delete auction` button,\n"
+        " - and, depending on the type of auction, a `Break tie` button.\n"
+    )
     value = ''
-    for slash_command in bot.tree.walk_commands():
-        if slash_command.name != 'help':
-            value += f' - `{slash_command.name}`: {slash_command.description}\n'
+    for slash_cmd in bot.tree.walk_commands():
+        if slash_cmd.name != 'help':
+            value += f' - `{slash_cmd.name}`: {slash_cmd.description}\n'
     embed.add_field(name='Commands', value=value, inline=False)
 
     value = "Currently, the supported auction types are:\n"
     for k, v in ALLOWED_TYPES.items():
         value += f' - **{k}**: {v}\n'
     embed.add_field(name='Auction types', value=value, inline=False)
-    embed.add_field(name="Community discord", value="https://discord.gg/U5eCmu79wD", inline=False)
-    embed.add_field(name="Donate :hearts:", value="https://ko-fi.com/cliper27", inline=False)
+    embed.add_field(
+        name="Community discord",
+        value="https://discord.gg/U5eCmu79wD",
+        inline=False
+    )
+    embed.add_field(
+        name="Donate :hearts:",
+        value="https://ko-fi.com/cliper27",
+        inline=False
+    )
     await interaction.response.send_message(embed=embed, ephemeral=True)
 
 
@@ -100,6 +164,9 @@ async def help_(interaction: Interaction):
 @tasks.loop(seconds=60)
 async def check_auctions():
     expired_auctions = Database.get_expired_auctions()
+    if expired_auctions is None:
+        logger.error("expired_auctions is None check_auctions")
+        return
 
     for auction_data in expired_auctions:
         auction_id = auction_data["auction"]["id"]
@@ -109,22 +176,36 @@ async def check_auctions():
         channel = bot.get_channel(auction_data["message"]["channel_id"])
         if channel:
             try:
-                message = await channel.fetch_message(auction_data["message"]["id"])
+                message = await channel.fetch_message(  # pyright: ignore[reportAttributeAccessIssue]
+                    auction_data["message"]["id"]
+                )
                 buttons_view = regenerate_buttons(auction_data["auction"])
                 await message.edit(view=buttons_view)  # Reattach buttons
                 bot.add_view(buttons_view)  # Register the view globally
             except NotFound:
-                logger.exception(f"Message {auction_data['message']['id']} not found, auction might be lost.")
-                Database.delete_auction_by_message_id(auction_data["message"]["id"])
+                logger.exception(
+                    f"Message {auction_data['message']['id']} not found, "
+                    "auction might be lost."
+                )
+                Database.delete_auction_by_message_id(
+                    auction_data["message"]["id"]
+                )
             except Forbidden:
-                logger.exception(f"Cannot access message {auction_data['message']['id']}. Permissions error.")
-                Database.delete_auction_by_message_id(auction_data["message"]["id"])
+                logger.exception(
+                    f"Cannot access message {auction_data['message']['id']}. "
+                    "Permissions error."
+                )
+                Database.delete_auction_by_message_id(
+                    auction_data["message"]["id"]
+                )
 
         # Notify the auction owner
         author = await bot.fetch_user(author_id)
         if author:
             try:
-                msg_url = f"[{auction_data['auction']['name']}]({auction_data['message']['url']})"
+                name = auction_data['auction']['name']
+                url = auction_data['message']['url']
+                msg_url = f"[{name}]({url})"
                 await author.send(f"Your auction **{msg_url}** has ended!")
             except Forbidden:
                 logger.warning(f"Could not DM user {author_id}.")
@@ -141,20 +222,34 @@ async def on_ready() -> None:
     print(f'{bot.user} v{VERSION} is now running!')
 
     messages = Database.get_all_messages()
-    auctions = Database.get_auctions_data_from_message_ids([m["id"] for m in messages])
+    if messages is None:
+        logger.error("messages is None in on_ready")
+        return
+
+    auctions = Database.get_auctions_data_from_message_ids(
+        [m["id"] for m in messages]
+    )
+    if auctions is None:
+        logger.error("auctions is None in on_ready")
+        return
+
     for m, au in zip(messages, auctions):
         channel = bot.get_channel(m["channel_id"])
         if channel:
             try:
-                message = await channel.fetch_message(m["id"])
+                message = await channel.fetch_message(m["id"])  # pyright: ignore[reportAttributeAccessIssue]
                 buttons_view = regenerate_buttons(au)
                 await message.edit(view=buttons_view)  # Reattach buttons
                 bot.add_view(buttons_view)  # Register the view globally
             except NotFound:
-                logger.exception(f"Message {m['id']} not found, auction might be lost.")
+                logger.exception(
+                    f"Message {m['id']} not found, auction might be lost."
+                )
                 Database.delete_auction_by_message_id(m['id'])
             except Forbidden:
-                logger.exception(f"Cannot access message {m['id']}. Permissions error.")
+                logger.exception(
+                    f"Cannot access message {m['id']}. Permissions error."
+                )
                 Database.delete_auction_by_message_id(m['id'])
     logger.info("Views restored after bot restart!")
     print("Views restored after bot restart!")
@@ -170,6 +265,7 @@ async def on_message_delete(message) -> None:
 
 
 def main() -> None:
+    os.makedirs("logs", exist_ok=True)
     handler = RotatingFileHandler(
         filename='logs/auctionator.log',
         encoding='utf-8',
