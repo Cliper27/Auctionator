@@ -4,9 +4,9 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..auction_lib.auction_data import Auction
+    from ..core.auction_data import Auction
 
-logger = logging.getLogger("auctionator")
+logger = logging.getLogger(__name__)
 
 
 class Database:

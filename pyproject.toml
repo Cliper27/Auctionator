@@ -1,0 +1,11 @@
+[project]
+name = "auctionator"
+version = "1.5.0"
+description = "Discord bot to create and handle auctions"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "discord>=2.3.2",
+    "discord-py>=2.7.1",
+    "dotenv>=0.9.9",
+]

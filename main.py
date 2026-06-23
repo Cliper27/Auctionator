@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 from discord import Intents, Interaction, Attachment, Embed, NotFound, ui, Forbidden
 from discord.ext import commands, tasks
 
-from auction_lib import (
+from app.core import (
     SelectAuctionTypeView,
     ALLOWED_TYPES,
     BidButton,
@@ -16,14 +16,14 @@ from auction_lib import (
     AuctionControlButton,
     DeleteButton,
 )
-from sqlite_db import Database
+from app.db import Database
+from app import __version__
 
-logger = logging.getLogger("auctionator")
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 TOKEN: Final[str] = os.getenv("DISCORD_TOKEN", "")
 COMMAND_PREFIX: Final[str] = "/"
-VERSION = "1.5"
 
 intents: Intents = Intents.default()
 intents.message_content = True  # NOQA
@@ -183,7 +183,7 @@ async def before_check_auctions():
 @bot.event
 async def on_ready() -> None:
     await bot.tree.sync()
-    print(f"{bot.user} v{VERSION} is now running!")
+    print(f"{bot.user} v{__version__} is now running!")
 
     messages = Database.get_all_messages()
     if messages is None:
