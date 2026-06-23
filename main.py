@@ -76,16 +76,14 @@ async def create(
     *,
     auction_name: str,
     image: Optional[Attachment] = None,
-    language: Optional[str] = None,
+    language: Optional[LANGUAGE] = None,
 ) -> None:
-    if language and language not in LANGUAGE:
-        await interaction.response.send_message(
-            f"Language not supported. Available languages are: {', '.join([lang for lang in LANGUAGE])}",
-            ephemeral=True,
-        )
-    lang = LANGUAGE(language) if language else LANGUAGE.EN
     agp = AuctionGenericParams(
-        name=auction_name, bot=bot, author=interaction.user, image=image, language=lang
+        name=auction_name,
+        bot=bot,
+        author=interaction.user,
+        image=image,
+        language=language or LANGUAGE.EN,
     )
     select_auction_type_view = SelectAuctionTypeView(agp)
     await interaction.response.send_message(
