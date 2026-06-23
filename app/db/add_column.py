@@ -5,7 +5,7 @@ column = "ends_at"
 
 
 def main() -> None:
-    conn = sqlite3.connect("../auctionator.db")
+    conn = sqlite3.connect("../../auctionator.db")
     cursor = conn.cursor()
     cursor.execute(f"ALTER TABLE {table} ADD COLUMN {column} TIMESTAMP DEFAULT NULL;")
     conn.commit()

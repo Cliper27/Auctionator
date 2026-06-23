@@ -2,7 +2,7 @@ import sqlite3
 
 
 def main() -> None:
-    conn = sqlite3.connect("../auctionator.db")
+    conn = sqlite3.connect("../../auctionator.db")
     cursor = conn.cursor()
 
     with open("schema.sql", "r") as schema_file:

@@ -35,7 +35,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     try:
-        Database.connect("../auctionator.db", check_same_thread=False)
+        Database.connect("../../auctionator.db", check_same_thread=False)
         main()
     finally:
         Database.close()
