@@ -5,7 +5,16 @@ from typing import Final, Optional
 from datetime import datetime
 
 from dotenv import load_dotenv
-from discord import Intents, Interaction, Attachment, Embed, NotFound, ui, Forbidden
+from discord import (
+    Intents,
+    Interaction,
+    Attachment,
+    Embed,
+    NotFound,
+    ui,
+    Forbidden,
+    app_commands,
+)
 from discord.ext import commands, tasks
 
 from app.core import (
@@ -15,8 +24,10 @@ from app.core import (
     BreakTieButton,
     AuctionControlButton,
     DeleteButton,
+    AuctionGenericParams,
 )
 from app.db import Database
+from app.i18n import LANGUAGE
 from app import __version__
 
 logger = logging.getLogger(__name__)
@@ -54,16 +65,29 @@ def regenerate_buttons(auction: dict):
 
 
 @bot.tree.command(name="create_auction", description="Create a new auction.")
+@app_commands.choices(
+    language=[
+        app_commands.Choice(name="English", value=LANGUAGE.EN.value),
+        app_commands.Choice(name="Spanish", value=LANGUAGE.ES.value),
+    ]
+)
 async def create(
-    interaction: Interaction, *, auction_name: str, image: Optional[Attachment] = None
+    interaction: Interaction,
+    *,
+    auction_name: str,
+    image: Optional[Attachment] = None,
+    language: Optional[str] = None,
 ) -> None:
-    auction_generic_params = {
-        "name": auction_name,
-        "bot": bot,
-        "author": interaction.user,
-        "image": image,
-    }
-    select_auction_type_view = SelectAuctionTypeView(auction_generic_params)
+    if language and language not in LANGUAGE:
+        await interaction.response.send_message(
+            f"Language not supported. Available languages are: {', '.join([lang for lang in LANGUAGE])}",
+            ephemeral=True,
+        )
+    lang = LANGUAGE(language) if language else LANGUAGE.EN
+    agp = AuctionGenericParams(
+        name=auction_name, bot=bot, author=interaction.user, image=image, language=lang
+    )
+    select_auction_type_view = SelectAuctionTypeView(agp)
     await interaction.response.send_message(
         "Choose the type of auction:", view=select_auction_type_view, ephemeral=True
     )

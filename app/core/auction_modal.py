@@ -24,6 +24,7 @@ from .auction_buttons import (
     AuctionControlButton,
     DeleteButton,
 )
+from ..i18n import LANGUAGE
 
 
 logger = logging.getLogger(__name__)
@@ -37,6 +38,7 @@ class AuctionModal(ui.Modal, title="Create Auction"):
         author: User | Member,
         auction_type: str,
         channel: TextChannel,
+        language: LANGUAGE,
         auction_params: Optional[dict] = None,
         image: Optional[Attachment] = None,
     ) -> None:
@@ -45,6 +47,7 @@ class AuctionModal(ui.Modal, title="Create Auction"):
         self.bot = bot
         self.image = image
         self.author = author
+        self.language = language
         self.auction_type = auction_type
         self.auction_params = auction_params
         self.auction_data = None

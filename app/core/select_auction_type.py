@@ -1,18 +1,27 @@
+import logging
+
 from discord import Interaction, SelectOption, ButtonStyle, InteractionMessage
 from discord.ui import View, Select, Modal, TextInput, Button, button
 
 from .auction_types import ALLOWED_TYPES
 from .auction_modal import AuctionModal
+from .types import AuctionGenericParams
+
+
+logger = logging.getLogger(__name__)
 
 
 class SelectAuctionTypeView(View):
     def __init__(
-        self, auction_generic_params: dict, message: InteractionMessage | None = None
+        self,
+        auction_generic_params: AuctionGenericParams,
+        message: InteractionMessage | None = None,
     ):
         super().__init__()
         self.selected_auction_type: str | None = None
         self.message = message
         self.auction_generic_params = auction_generic_params
+
         self.add_item(SelectAuctionType(self))
 
 
@@ -70,10 +79,10 @@ class EnglishParametersModal(Modal, title="English Auction Parameters"):
                 ephemeral=True,
             )
             return
-        self.parent_view.auction_generic_params["auction_type"] = (
+        self.parent_view.auction_generic_params.auction_type = (
             self.parent_view.selected_auction_type
         )
-        self.parent_view.auction_generic_params["auction_params"] = {
+        self.parent_view.auction_generic_params.auction_params = {
             "min_bid_increment": min_bid_increment,
             "starting_price": starting_price,
         }
@@ -116,10 +125,10 @@ class RollParametersModal(Modal, title="Roll Auction Parameters"):
                 "Error: Minimum value must be less than maximum value.", ephemeral=True
             )
             return
-        self.parent_view.auction_generic_params["auction_type"] = (
+        self.parent_view.auction_generic_params.auction_type = (
             self.parent_view.selected_auction_type
         )
-        self.parent_view.auction_generic_params["auction_params"] = {
+        self.parent_view.auction_generic_params.auction_params = {
             "min_value": min_value,
             "max_value": max_value,
         }
@@ -151,8 +160,20 @@ class IntermediateButtonView(View):
                 "Something went wrong...", ephemeral=True
             )
             return
-        self.parent_view.auction_generic_params["channel"] = self.message.channel
-        await interaction.response.send_modal(
-            AuctionModal(**self.parent_view.auction_generic_params)
-        )
+        self.parent_view.auction_generic_params.channel = self.message.channel
+
+        try:
+            data = self.parent_view.auction_generic_params.to_dict(
+                assert_keys_not_none=("auction_type", "channel")
+            )
+        except KeyError:
+            logger.exception(
+                f"Either 'auction_type' or 'channel' is None: {self.parent_view.auction_generic_params.to_dict()}"
+            )
+            await interaction.response.send_message(
+                "Something went wrong...", ephemeral=True
+            )
+            return
+
+        await interaction.response.send_modal(AuctionModal(**data))
         await self.message.delete()
