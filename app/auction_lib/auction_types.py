@@ -4,7 +4,7 @@ from datetime import datetime
 
 from discord import User, Member
 
-from sqlite_db import Database
+from app.sqlite_db import Database
 
 
 @dataclass

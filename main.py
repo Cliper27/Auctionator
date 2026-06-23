@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 from discord import Intents, Interaction, Attachment, Embed, NotFound, ui, Forbidden
 from discord.ext import commands, tasks
 
-from auction_lib import (
+from app.auction_lib import (
     SelectAuctionTypeView,
     ALLOWED_TYPES,
     BidButton,
@@ -16,9 +16,9 @@ from auction_lib import (
     AuctionControlButton,
     DeleteButton,
 )
-from sqlite_db import Database
+from app.sqlite_db import Database
 
-logger = logging.getLogger("auctionator")
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 TOKEN: Final[str] = os.getenv("DISCORD_TOKEN", "")

@@ -5,10 +5,10 @@ import logging
 from discord import Message, Attachment, User, Member
 
 from .auction_types import ALLOWED_TYPES, Bid, Roll, English
-from sqlite_db import Database
+from app.sqlite_db import Database
 
 
-logger = logging.getLogger("auctionator")
+logger = logging.getLogger(__name__)
 
 
 @dataclass

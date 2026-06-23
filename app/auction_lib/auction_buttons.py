@@ -6,9 +6,9 @@ from discord import ui, ButtonStyle, Interaction, Message, NotFound
 from discord.ui import View, Button, button, Modal, TextInput
 
 from .auction_data import Bid
-from sqlite_db import Database
+from app.sqlite_db import Database
 
-logger = logging.getLogger("auctionator")
+logger = logging.getLogger(__name__)
 
 
 class BidButton(ui.Button):

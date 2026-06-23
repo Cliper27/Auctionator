@@ -26,7 +26,7 @@ from .auction_buttons import (
 )
 
 
-logger = logging.getLogger("auctionator")
+logger = logging.getLogger(__name__)
 
 
 class AuctionModal(ui.Modal, title="Create Auction"):
