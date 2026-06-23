@@ -3,7 +3,7 @@ import logging
 from datetime import datetime, timedelta
 
 from discord import ui, ButtonStyle, Interaction, Message, NotFound
-from discord.ui import View, Button, button, Modal, TextInput
+from discord.ui import View, Button, button, Modal, TextInput, TextDisplay
 
 from .auction_data import Bid
 from app.db import Database
@@ -458,7 +458,7 @@ class AuctionControlButton(ui.Button):
                 await interaction.message.edit(view=self.view)
 
 
-class AuctionDurationModal(Modal, title="Duration (leave all at 0 for manual control)"):
+class AuctionDurationModal(Modal, title="Duration"):
     def __init__(self, parent_view: View, auction_data: dict):
         super().__init__()
         self.parent_view = parent_view
@@ -469,6 +469,11 @@ class AuctionDurationModal(Modal, title="Duration (leave all at 0 for manual con
         self.days_input = TextInput(label="Days", default="0", required=False)
         self.hours_input = TextInput(label="Hours", default="0", required=False)
         self.minutes_input = TextInput(label="Minutes", default="0", required=False)
+        self.add_item(
+            TextDisplay(
+                "**Leave all at `0` for manual control. Otherwise, you will be notified via a _Private Message_ when your auction ends.**"
+            )
+        )
         self.add_item(self.days_input)
         self.add_item(self.hours_input)
         self.add_item(self.minutes_input)
