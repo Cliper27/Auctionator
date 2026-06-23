@@ -6,7 +6,7 @@ from discord import ui, ButtonStyle, Interaction, Message, NotFound
 from discord.ui import View, Button, button, Modal, TextInput
 
 from .auction_data import Bid
-from app.sqlite_db import Database
+from app.db import Database
 
 logger = logging.getLogger(__name__)
 

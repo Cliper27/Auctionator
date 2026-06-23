@@ -1,7 +1,7 @@
 import argparse
 import sys
 
-from app.sqlite_db.db_handler import Database
+from app.db.db_handler import Database
 
 
 def main() -> None:
