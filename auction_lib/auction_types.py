@@ -15,7 +15,9 @@ class Bid:
 
     def __post_init__(self):
         self.timestamp: datetime = datetime.now()
-        Database.insert_bid(self.author.id, self.author.name, self.amount, self.auction_id)
+        Database.insert_bid(
+            self.author.id, self.author.name, self.amount, self.auction_id
+        )
 
     def __str__(self):
         return f"{self.author.name}: {self.amount}"
@@ -58,6 +60,6 @@ class English:
 
 
 ALLOWED_TYPES: Final[dict[str, str]] = {
-    'roll': Roll.generic_description[:Roll.generic_description.index('\n')],
-    'english': English.generic_description[:English.generic_description.index('\n')]
+    "roll": Roll.generic_description[: Roll.generic_description.index("\n")],
+    "english": English.generic_description[: English.generic_description.index("\n")],
 }

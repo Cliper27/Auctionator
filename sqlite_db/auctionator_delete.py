@@ -15,13 +15,17 @@ def main() -> None:
         try:
             id_ = int(args.message)
         except ValueError:
-            raise ValueError(f"ID must be an integer, but '{args.message}' was provided.")
+            raise ValueError(
+                f"ID must be an integer, but '{args.message}' was provided."
+            )
         func = Database.delete_auction_by_message_id
     elif args.auction:
         try:
             id_ = int(args.auction)
         except ValueError:
-            raise ValueError(f"ID must be an integer, but '{args.auction}' was provided.")
+            raise ValueError(
+                f"ID must be an integer, but '{args.auction}' was provided."
+            )
         func = Database.delete_auction_by_id
     else:
         sys.exit(1)
@@ -29,7 +33,7 @@ def main() -> None:
     func(id_)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     try:
         Database.connect("../auctionator.db", check_same_thread=False)
         main()

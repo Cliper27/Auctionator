@@ -23,20 +23,20 @@ class Auction:
     description: Optional[str] = None
 
     def __post_init__(self):
-        self.state: str = 'closed'
+        self.state: str = "closed"
         self.bids: list[Bid] = []
         if self.auction_type_name not in ALLOWED_TYPES:
-            raise NotImplementedError(f'Auction type {self.auction_type_name} not implemented.')
+            raise NotImplementedError(
+                f"Auction type {self.auction_type_name} not implemented."
+            )
 
-        if self.auction_type_name.lower() == 'roll':
+        if self.auction_type_name.lower() == "roll":
             self.auction = Roll(**self.auction_params)
-        if self.auction_type_name.lower() == 'english':
+        if self.auction_type_name.lower() == "english":
             self.auction = English(**self.auction_params)
 
         if self.message_ and self.message_.guild and self.message_.channel:
-            self.message_url = (
-                f"https://discord.com/channels/{self.message_.guild.id}/{self.message_.channel.id}/{self.message_.id}"
-            )
+            self.message_url = f"https://discord.com/channels/{self.message_.guild.id}/{self.message_.channel.id}/{self.message_.id}"
         else:
             self.message_url = None
 
@@ -53,7 +53,7 @@ class Auction:
         Database.insert_message(self)
 
     def __str__(self):
-        img = self.image.url if self.image and self.image.url else 'None'
+        img = self.image.url if self.image and self.image.url else "None"
         return (
             f"Auction Details:\n"
             f"Name: {self.name}\n"
@@ -70,7 +70,7 @@ class Auction:
             return
 
         Database.close_auction(self.auction.auction_id)
-        self.state: str = 'closed'
+        self.state: str = "closed"
 
     def open(self):
         if self.auction.auction_id is None:
@@ -78,7 +78,7 @@ class Auction:
             return
 
         Database.open_auction(self.auction.auction_id)
-        self.state: str = 'open'
+        self.state: str = "open"
 
     def delete(self):
         if self.auction.auction_id is None:
