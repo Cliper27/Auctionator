@@ -2,6 +2,7 @@ import argparse
 import sys
 
 from app.db.db_handler import Database
+from app.globals import db_path
 
 
 def main() -> None:
@@ -35,7 +36,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     try:
-        Database.connect("../../auctionator.db", check_same_thread=False)
+        Database.connect(str(db_path), check_same_thread=False)
         main()
     finally:
         Database.close()

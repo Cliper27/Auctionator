@@ -59,15 +59,16 @@ class EnglishParametersModal(Modal, title="English Auction Parameters"):
     def __init__(self, parent_view: SelectAuctionTypeView):
         super().__init__()
         self.parent_view = parent_view
+        _ = get_translator(self.parent_view.auction_generic_params.language).gettext
         self.starting_price = TextInput(
-            label="Starting Price",
-            placeholder="Enter the starting price",
+            label=_("Starting Price"),
+            placeholder=_("Enter the starting price"),
             default="0",
             required=True,
         )
         self.min_bid_increment = TextInput(
-            label="Minimum bidding increment",
-            placeholder="Enter the minimum bidding increment",
+            label=_("Minimum bidding increment"),
+            placeholder=_("Enter the minimum bidding increment"),
             default="0",
             required=True,
         )
@@ -75,11 +76,12 @@ class EnglishParametersModal(Modal, title="English Auction Parameters"):
         self.add_item(self.min_bid_increment)
 
     async def on_submit(self, interaction: Interaction):
+        _ = get_translator(self.parent_view.auction_generic_params.language).gettext
         min_bid_increment = float(self.min_bid_increment.value)
         starting_price = float(self.starting_price.value)
         if min_bid_increment < 0:
             await interaction.response.send_message(
-                "Error: Minimum bidding increment must be equal or greater than 0.",
+                _("Error: Minimum bidding increment must be equal or greater than 0."),
                 ephemeral=True,
             )
             return
@@ -93,7 +95,7 @@ class EnglishParametersModal(Modal, title="English Auction Parameters"):
 
         intermediate_button_view = IntermediateButtonView(self.parent_view)
         await interaction.response.send_message(
-            "English parameters set. Proceed to enter generic auction info.",
+            _("English parameters set. Proceed to enter generic auction info."),
             view=intermediate_button_view,
             ephemeral=True,
         )
@@ -105,16 +107,17 @@ class RollParametersModal(Modal, title="Roll Auction Parameters"):
     def __init__(self, parent_view: SelectAuctionTypeView):
         super().__init__()
         self.parent_view = parent_view
+        _ = get_translator(self.parent_view.auction_generic_params.language).gettext
 
         self.min_value = TextInput(
-            label="Minimum Value",
-            placeholder="Enter the minimum roll value",
+            label=_("Minimum Value"),
+            placeholder=_("Enter the minimum roll value"),
             default="1",
             required=True,
         )
         self.max_value = TextInput(
-            label="Maximum Value",
-            placeholder="Enter the maximum roll value",
+            label=_("Maximum Value"),
+            placeholder=_("Enter the maximum roll value"),
             default="100",
             required=True,
         )
@@ -122,11 +125,13 @@ class RollParametersModal(Modal, title="Roll Auction Parameters"):
         self.add_item(self.max_value)
 
     async def on_submit(self, interaction: Interaction):
+        _ = get_translator(self.parent_view.auction_generic_params.language).gettext
         min_value = int(self.min_value.value)
         max_value = int(self.max_value.value)
         if min_value >= max_value:
             await interaction.response.send_message(
-                "Error: Minimum value must be less than maximum value.", ephemeral=True
+                _("Error: Minimum value must be less than maximum value."),
+                ephemeral=True,
             )
             return
         self.parent_view.auction_generic_params.auction_type = (
@@ -139,7 +144,7 @@ class RollParametersModal(Modal, title="Roll Auction Parameters"):
 
         intermediate_button_view = IntermediateButtonView(self.parent_view)
         await interaction.response.send_message(
-            "Roll parameters set. Proceed to enter generic auction info.",
+            _("Roll parameters set. Proceed to enter generic auction info."),
             view=intermediate_button_view,
             ephemeral=True,
         )
@@ -159,9 +164,10 @@ class IntermediateButtonView(View):
 
     @button(label="Continue", style=ButtonStyle.primary)
     async def continue_button(self, interaction: Interaction, button_: Button):
+        _ = get_translator(self.parent_view.auction_generic_params.language).gettext
         if self.message is None:
             await interaction.response.send_message(
-                "Something went wrong...", ephemeral=True
+                _("Something went wrong..."), ephemeral=True
             )
             return
         self.parent_view.auction_generic_params.channel = self.message.channel
@@ -175,7 +181,7 @@ class IntermediateButtonView(View):
                 f"Either 'auction_type' or 'channel' is None: {self.parent_view.auction_generic_params.to_dict()}"
             )
             await interaction.response.send_message(
-                "Something went wrong...", ephemeral=True
+                _("Something went wrong..."), ephemeral=True
             )
             return
 

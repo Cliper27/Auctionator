@@ -1,6 +1,8 @@
 import sqlite3
 from pathlib import Path
 
+from app.globals import db_path
+
 
 def main() -> None:
     schema_filepath = Path(__file__).parent / "schema.sql"
@@ -9,7 +11,7 @@ def main() -> None:
         if not schema_filepath.is_file():
             raise FileNotFoundError("`schema.sql` file not found.")
 
-    conn = sqlite3.connect("../../auctionator.db")
+    conn = sqlite3.connect(str(db_path))
     cursor = conn.cursor()
 
     with open(schema_filepath, "r") as schema_file:

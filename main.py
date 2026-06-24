@@ -50,6 +50,7 @@ language_choices = app_commands.choices(
 
 
 def regenerate_buttons(auction: dict):
+    language = LANGUAGE(auction["language"] or LANGUAGE.EN.value)
     auction_id = auction["id"]
     state = auction["state"]
     if auction["ends_at"]:
@@ -59,18 +60,28 @@ def regenerate_buttons(auction: dict):
 
     buttons_view = ui.View(timeout=None)
     buttons_view.add_item(
-        BidButton(custom_id=f"bid_button:{auction_id}", start=AuctionState(state))
+        BidButton(
+            custom_id=f"bid_button:{auction_id}",
+            start=AuctionState(state),
+            language=language,
+        )
     )
     if auction["type"] == AuctionTypes.ROLL.value:
         buttons_view.add_item(
-            BreakTieButton(custom_id=f"break_tie_button:{auction_id}")
+            BreakTieButton(
+                custom_id=f"break_tie_button:{auction_id}", language=language
+            )
         )
     buttons_view.add_item(
         AuctionControlButton(
-            custom_id=f"auction_control_button:{auction_id}", start=AuctionState(state)
+            custom_id=f"auction_control_button:{auction_id}",
+            start=AuctionState(state),
+            language=language,
         )
     )
-    buttons_view.add_item(DeleteButton(custom_id=f"delete_button:{auction_id}"))
+    buttons_view.add_item(
+        DeleteButton(custom_id=f"delete_button:{auction_id}", language=language)
+    )
     return buttons_view
 
 
