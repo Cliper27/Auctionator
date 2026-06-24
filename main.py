@@ -151,10 +151,9 @@ async def help_(interaction: Interaction, language: Optional[LANGUAGE] = None) -
         title=_("Hello there!"),
         color=0x583C2C,
         description=_(
-            "I'm a bot that handles auctions. "
-            "You can create an auction with the command "
-            "```/create_auction <aucton_name> <image(optional)>``` "
-            "The resulting auction will have:\n"
+            "I'm a bot that handles auctions. You can create an auction with the "
+            "command ```/create_auction <auction_name> [image] [language]```. The "
+            "resulting auction will have:\n"
             " - a `Bid` button,\n"
             " - a `Start/End auction` button to allow/disallow additional bids,\n"
             " - a `Delete auction` button,\n"

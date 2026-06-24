@@ -49,7 +49,7 @@ msgstr ""
 #: main.py:154
 msgid ""
 "I'm a bot that handles auctions. You can create an auction with the "
-"command ```/create_auction <aucton_name> <image(optional)>``` The "
+"command ```/create_auction <auction_name> [image] [language]```. The "
 "resulting auction will have:\n"
 " - a `Bid` button,\n"
 " - a `Start/End auction` button to allow/disallow additional bids,\n"
@@ -84,7 +84,7 @@ msgstr ""
 
 #: app/core/auction_buttons.py:66
 msgid ""
-"This auction only accepts one bid per player... and you already submitted"
+"This auction only accepts one bid per person... and you already submitted"
 " yours!"
 msgstr ""
 

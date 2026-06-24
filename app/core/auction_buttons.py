@@ -63,7 +63,7 @@ class BidButton(ui.Button):
             if interaction.user.id in bid_authors:
                 await interaction.response.send_message(
                     _(
-                        "This auction only accepts one bid per player... and you already submitted yours!"
+                        "This auction only accepts one bid per person... and you already submitted yours!"
                     ),
                     ephemeral=True,
                 )

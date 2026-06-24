@@ -20,11 +20,11 @@ msgstr ""
 
 #: main.py:108
 msgid "Choose the type of auction:"
-msgstr ""
+msgstr "Escoge el tipo de subasta:"
 
 #: main.py:123
 msgid "Something went wrong!"
-msgstr ""
+msgstr "¡Algo ha ido mal!"
 
 #: app/core/auction_buttons.py:41 app/core/auction_buttons.py:49
 #: app/core/auction_buttons.py:201 app/core/auction_buttons.py:246
@@ -36,164 +36,175 @@ msgstr ""
 #: app/core/select_auction_type.py:170 app/core/select_auction_type.py:184
 #: main.py:131
 msgid "Something went wrong..."
-msgstr ""
+msgstr "Algo ha ido mal..."
 
 #: main.py:140
 msgid "*There are no auctions at this moment.*"
-msgstr ""
+msgstr "*No hay subastas en este momento.*"
 
 #: main.py:151
 msgid "Hello there!"
-msgstr ""
+msgstr "¡Hola!"
 
 #: main.py:154
 msgid ""
 "I'm a bot that handles auctions. You can create an auction with the "
-"command ```/create_auction <aucton_name> <image(optional)>``` The "
+"command ```/create_auction <auction_name> [image] [language]```. The "
 "resulting auction will have:\n"
 " - a `Bid` button,\n"
 " - a `Start/End auction` button to allow/disallow additional bids,\n"
 " - a `Delete auction` button,\n"
 " - and, depending on the type of auction, a `Break tie` button.\n"
 msgstr ""
+"Soy un bot que gestiona subastas. Puedes crear una subasta con el"
+"comando ```/create_auction <nombre_subasta> [imagen] [idioma]```. La "
+"subasta resultante tendrá:\n"
+" - un botón `Pujar`,\n"
+" - un botón `Empezar/Terminar subasta` para habilitar/deshabilitar pujas,\n"
+" - un botón `Eliminar subasta`,\n"
+" - y, dependiendo del tipo de subasta, un botón `Desempatar`.\n"
 
 #: main.py:170
 msgid "Currently, the supported auction types are:\n"
-msgstr ""
+msgstr "Actualmente, los tipos de subasta permitidos son:\n"
 
 #: main.py:173
 msgid "Auction types"
-msgstr ""
+msgstr "Tipos de subasta"
 
 #: main.py:175
 msgid "Community discord"
-msgstr ""
+msgstr "Comunidad de discord"
 
 #: main.py:178
 msgid "Donate :hearts:"
-msgstr ""
+msgstr "Donar :hearts:"
 
 #: main.py:229
 #, python-format
 msgid "Your auction **%(msg_url)s** has ended!"
-msgstr ""
+msgstr "¡Tu subasta **%(msg_url)s** ha terminado!"
 
 #: app/core/auction_buttons.py:26
 msgid "Bid"
-msgstr ""
+msgstr "Pujar"
 
 #: app/core/auction_buttons.py:66
 msgid ""
-"This auction only accepts one bid per player... and you already submitted"
+"This auction only accepts one bid per person... and you already submitted"
 " yours!"
 msgstr ""
+"Esta subasta solo permite una puja por persona... ¡y tú ya enviaste"
+" la tuya!"
 
 #: app/core/auction_buttons.py:98 app/core/auction_buttons.py:220
 #: app/core/auction_buttons.py:337 app/core/auction_modal.py:158
 msgid "Bids"
-msgstr ""
+msgstr "Pujas"
 
 #: app/core/auction_buttons.py:116
 msgid "Bid amount"
-msgstr ""
+msgstr "Importe de la puja"
 
 #: app/core/auction_buttons.py:116
 msgid "Enter bid amount"
-msgstr ""
+msgstr "Escribe el importe de la puja"
 
 #: app/core/auction_buttons.py:127
 msgid "Error: Please enter a number."
-msgstr ""
+msgstr "Error: Por favor, escribe un número."
 
 #: app/core/auction_buttons.py:132
 msgid "Error: Bid amount must be greater than 0."
-msgstr ""
+msgstr "Error: El importe de la puja debe de ser mayor que 0."
 
 #: app/core/auction_buttons.py:145
 msgid "Error: Bid amount must be greater or equal than the starting price."
-msgstr ""
+msgstr "Error: El importe de la puja debe de ser mayor o igual que el precio inicial."
 
 #: app/core/auction_buttons.py:155
 msgid "Error: Bid amount must be greater than the previous."
-msgstr ""
+msgstr "Error: El importe de la puja debe de ser mayor que el anterior."
 
 #: app/core/auction_buttons.py:161
 #, python-format
 msgid "Error: The minimum bidding increment is %(min_bid_increment)d."
-msgstr ""
+msgstr "Error: La puja mínima es %(min_bid_increment)d."
 
 #: app/core/auction_buttons.py:235
 msgid "Break tie"
-msgstr ""
+msgstr "Desempatar"
 
 #: app/core/auction_buttons.py:350
 msgid "Delete Auction"
-msgstr ""
+msgstr "Eliminar subasta"
 
 #: app/core/auction_buttons.py:375 app/core/auction_buttons.py:479
 msgid "[Error] Could not find server."
-msgstr ""
+msgstr "[Error] No se pudo encontrar el servidor."
 
 #: app/core/auction_buttons.py:382
 msgid "You are not authorized to delete this auction!"
-msgstr ""
+msgstr "¡No tienes permiso para eliminar esta subasta!"
 
 #: app/core/auction_buttons.py:388
 msgid "This will permanently delete the auction. Are you sure?"
-msgstr ""
+msgstr "Esto eliminará la subasta de forma permanente. ¿Estás seguro?"
 
 #: app/core/auction_buttons.py:423
 #, python-format
 msgid "Auction **%(auction_name)s** has been deleted!"
-msgstr ""
+msgstr "¡La subasta **%(auction_name)s** ha sido eliminada!"
 
 #: app/core/auction_buttons.py:447 app/core/auction_buttons.py:666
 msgid "End Auction"
-msgstr ""
+msgstr "Terminar subasta"
 
 #: app/core/auction_buttons.py:447 app/core/auction_buttons.py:497
 #: app/core/auction_buttons.py:511
 msgid "Start Auction"
-msgstr ""
+msgstr "Empezar subasta"
 
 #: app/core/auction_buttons.py:486
 msgid "You are not authorized to control this auction!"
-msgstr ""
+msgstr "¡No tienes permiso para controlar esta subasta!"
 
 #: app/core/auction_buttons.py:514 app/core/auction_buttons.py:679
 #, python-format
 msgid "Auction **%(auction_name)s** has ended!"
-msgstr ""
+msgstr "¡La subasta **%(auction_name)s** ha terminado!"
 
 #: app/core/auction_buttons.py:534
 msgid "Days"
-msgstr ""
+msgstr "Días"
 
 #: app/core/auction_buttons.py:535
 msgid "Hours"
-msgstr ""
+msgstr "Horas"
 
 #: app/core/auction_buttons.py:536
 msgid "Minutes"
-msgstr ""
+msgstr "Minutos"
 
 #: app/core/auction_buttons.py:540
 msgid ""
 "**Leave all at `0` for manual control. Otherwise, you will be notified "
 "via a _Private Message_ when your auction ends.**"
 msgstr ""
+"**Deja todo a `0` para control manual. De lo contrario, serás notificado "
+"mediante un _Mensaje Privado_ cuando tu subasta termine.**"
 
 #: app/core/auction_buttons.py:559
 msgid "Error: Please enter only integers."
-msgstr ""
+msgstr "Error: Por favor, escribe solo números enteros."
 
 #: app/core/auction_buttons.py:568
 msgid "Error: Negative values are not allowed."
-msgstr ""
+msgstr "Error: Valores negativos no están permitidos."
 
 #: app/core/auction_buttons.py:635
 msgid "Auction ends at :date:"
-msgstr ""
+msgstr "La subasta termina el :date:"
 
 #: app/core/auction_buttons.py:636 app/core/auction_buttons.py:644
 #, python-format
@@ -201,114 +212,116 @@ msgid ""
 "\n"
 "Auction ends at :date: <t:%(end_date)d:f>"
 msgstr ""
+"\n"
+"La subasta termine el :date: <t:%(end_date)d:f>"
 
 #: app/core/auction_buttons.py:669
 #, python-format
 msgid "Auction **%(auction_name)s** has started!"
-msgstr ""
+msgstr "!La subasta **%(auction_name)s** ha empezado!"
 
 #: app/core/auction_modal.py:61
 msgid "Auction URL (optional)"
-msgstr ""
+msgstr "URL de la subasta (opcional)"
 
 #: app/core/auction_modal.py:63
 msgid "URL link"
-msgstr ""
+msgstr "Enlace URL"
 
 #: app/core/auction_modal.py:68
 msgid "Description (optional)"
-msgstr ""
+msgstr "Descripción (opcional)"
 
 #: app/core/auction_modal.py:71
 msgid "Describe the item to be auctioned."
-msgstr ""
+msgstr "Describe el artículo a subastar."
 
 #: app/core/auction_modal.py:77
 msgid "Channel to publish the auction"
-msgstr ""
+msgstr "Canal donde publicar la subasta"
 
 #: app/core/auction_modal.py:78
 msgid "e.g. general"
-msgstr ""
+msgstr "p.ej. general"
 
 #: app/core/auction_modal.py:92
 msgid "❌ You must specify a valid channel."
-msgstr ""
+msgstr "❌ Debes de especificar un canal válido."
 
 #: app/core/auction_modal.py:109
 msgid "❌ Channel not found."
-msgstr ""
+msgstr "❌ Canal no encontrado."
 
 #: app/core/auction_modal.py:126
 msgid "*No description provided.*"
-msgstr ""
+msgstr "*Descripción no proporcionada.*"
 
 #: app/core/auction_modal.py:156
 msgid "URL"
-msgstr ""
+msgstr "URL"
 
 #: app/core/auction_modal.py:158
 msgid "*No bids yet.*"
-msgstr ""
+msgstr "*No hay pujas todavía.*"
 
 #: app/core/auction_modal.py:200
 #, python-format
 msgid "✔ Message sent to <#%(channel_id)s>."
-msgstr ""
+msgstr "✔ Mensaje enviado a <#%(channel_id)s>."
 
 #: app/core/auction_modal.py:205
 msgid "❌ I don't have permission to send messages to that channel."
-msgstr ""
+msgstr "❌ No tengo permiso para enviar mensajes a ese canal."
 
 #: app/core/select_auction_type.py:39
 msgid "Choose an option..."
-msgstr ""
+msgstr "Escoge una opción..."
 
 #: app/core/select_auction_type.py:64
 msgid "Starting Price"
-msgstr ""
+msgstr "Precio Inicial"
 
 #: app/core/select_auction_type.py:65
 msgid "Enter the starting price"
-msgstr ""
+msgstr "Escribe el precio inicial"
 
 #: app/core/select_auction_type.py:70
 msgid "Minimum bidding increment"
-msgstr ""
+msgstr "Puja mínima"
 
 #: app/core/select_auction_type.py:71
 msgid "Enter the minimum bidding increment"
-msgstr ""
+msgstr "Escribe la puja mínima"
 
 #: app/core/select_auction_type.py:84
 msgid "Error: Minimum bidding increment must be equal or greater than 0."
-msgstr ""
+msgstr "Error: La puja mínima debe de ser igual o superior a 0."
 
 #: app/core/select_auction_type.py:98
 msgid "English parameters set. Proceed to enter generic auction info."
-msgstr ""
+msgstr "Parámetros de subasta Inglesa establecidos. Procede para establecer información genérica de la subasta."
 
 #: app/core/select_auction_type.py:113
 msgid "Minimum Value"
-msgstr ""
+msgstr "Valor mínimo"
 
 #: app/core/select_auction_type.py:114
 msgid "Enter the minimum roll value"
-msgstr ""
+msgstr "Escribe el valor mínimo de la tirada"
 
 #: app/core/select_auction_type.py:119
 msgid "Maximum Value"
-msgstr ""
+msgstr "Valor máximo"
 
 #: app/core/select_auction_type.py:120
 msgid "Enter the maximum roll value"
-msgstr ""
+msgstr "Escribe el valor máximo de la tirada"
 
 #: app/core/select_auction_type.py:133
 msgid "Error: Minimum value must be less than maximum value."
-msgstr ""
+msgstr "Error: El valor mínimo debe de ser menor que el valor máximo."
 
 #: app/core/select_auction_type.py:147
 msgid "Roll parameters set. Proceed to enter generic auction info."
-msgstr ""
+msgstr "Parámetros de subasta Aleatoria establecidos. Procede para establecer información genérica de la subasta."
 
