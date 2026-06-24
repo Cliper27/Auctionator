@@ -7,6 +7,7 @@ from discord import Message, Attachment, User, Member
 from .types import SUPPORTED_AUCTION_TYPES, Roll, English, AuctionTypes
 from .bid import Bid
 from ..db import Database
+from ..i18n import LANGUAGE
 
 
 logger = logging.getLogger(__name__)
@@ -18,6 +19,7 @@ class Auction:
     auction_type_name: str
     auction_params: dict
     author: User | Member
+    language: LANGUAGE = LANGUAGE.EN
     message_: Message | None = None
     image: Optional[Attachment] = None
     url: Optional[str] = None

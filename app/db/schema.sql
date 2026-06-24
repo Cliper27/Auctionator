@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS auction (
     name TEXT NOT NULL,
     state TEXT NOT NULL DEFAULT "closed" CHECK (state in ("closed", "open")),
     author_id INTEGER NOT NULL,
+    language TEXT NOT NULL DEFAULT "en"
     type TEXT NOT NULL CHECK (type IN ("english", "roll")),
     image_url TEXT,
     url TEXT,

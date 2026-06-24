@@ -38,7 +38,7 @@ class AuctionModal(ui.Modal, title="Create Auction"):
         author: User | Member,
         auction_type: str,
         channel: TextChannel,
-        language: LANGUAGE,
+        language: LANGUAGE = LANGUAGE.EN,
         auction_params: Optional[dict] = None,
         image: Optional[Attachment] = None,
     ) -> None:
@@ -159,6 +159,7 @@ class AuctionModal(ui.Modal, title="Create Auction"):
             self.auction_type,
             self.auction_params,
             self.author,
+            language=self.language,
             image=self.image,
             url=url,
             description=description,

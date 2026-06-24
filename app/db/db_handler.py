@@ -81,7 +81,7 @@ class Database:
             cursor = Database.conn.cursor()
             vals = ", ".join("?" * len(message_ids))
             cursor.execute(
-                f"SELECT id, message_id, type, state, ends_at FROM auction WHERE message_id IN ({vals})",
+                f"SELECT id, message_id, type, state, ends_at, language FROM auction WHERE message_id IN ({vals})",
                 message_ids,
             )
             auctions = cursor.fetchall()
@@ -488,6 +488,7 @@ class Database:
             "message_id": auction.message.id if auction.message else None,
             "name": auction.name,
             "state": auction.state,
+            "language": auction.language.value,
             "author_id": auction.author.id,
             "type": auction.auction_type_name.lower(),
             "image_url": auction.image.url if auction.image else None,
@@ -495,8 +496,8 @@ class Database:
             "description": auction.description,
         }
         cursor.execute(
-            "INSERT INTO auction (message_id, name, state, author_id, type, image_url, url, description) "
-            "VALUES (:message_id, :name, :state, :author_id, :type, :image_url, :url, :description);",
+            "INSERT INTO auction (message_id, name, state, language, author_id, type, image_url, url, description) "
+            "VALUES (:message_id, :name, :state, :language, :author_id, :type, :image_url, :url, :description);",
             auction_values,
         )
         return auction_values
