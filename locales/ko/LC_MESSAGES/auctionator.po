@@ -1,0 +1,314 @@
+# Korean translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-06-24 18:16+0200\n"
+"PO-Revision-Date: 2026-06-24 18:17+0200\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ko\n"
+"Language-Team: ko <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: main.py:108
+msgid "Choose the type of auction:"
+msgstr ""
+
+#: main.py:123
+msgid "Something went wrong!"
+msgstr ""
+
+#: app/core/auction_buttons.py:41 app/core/auction_buttons.py:49
+#: app/core/auction_buttons.py:201 app/core/auction_buttons.py:246
+#: app/core/auction_buttons.py:254 app/core/auction_buttons.py:358
+#: app/core/auction_buttons.py:366 app/core/auction_buttons.py:413
+#: app/core/auction_buttons.py:458 app/core/auction_buttons.py:466
+#: app/core/auction_buttons.py:493 app/core/auction_buttons.py:618
+#: app/core/auction_modal.py:102 app/core/auction_modal.py:116
+#: app/core/select_auction_type.py:170 app/core/select_auction_type.py:184
+#: main.py:131
+msgid "Something went wrong..."
+msgstr ""
+
+#: main.py:140
+msgid "*There are no auctions at this moment.*"
+msgstr ""
+
+#: main.py:151
+msgid "Hello there!"
+msgstr ""
+
+#: main.py:154
+msgid ""
+"I'm a bot that handles auctions. You can create an auction with the "
+"command ```/create_auction <aucton_name> <image(optional)>``` The "
+"resulting auction will have:\n"
+" - a `Bid` button,\n"
+" - a `Start/End auction` button to allow/disallow additional bids,\n"
+" - a `Delete auction` button,\n"
+" - and, depending on the type of auction, a `Break tie` button.\n"
+msgstr ""
+
+#: main.py:170
+msgid "Currently, the supported auction types are:\n"
+msgstr ""
+
+#: main.py:173
+msgid "Auction types"
+msgstr ""
+
+#: main.py:175
+msgid "Community discord"
+msgstr ""
+
+#: main.py:178
+msgid "Donate :hearts:"
+msgstr ""
+
+#: main.py:229
+#, python-format
+msgid "Your auction **%(msg_url)s** has ended!"
+msgstr ""
+
+#: app/core/auction_buttons.py:26
+msgid "Bid"
+msgstr ""
+
+#: app/core/auction_buttons.py:66
+msgid ""
+"This auction only accepts one bid per player... and you already submitted"
+" yours!"
+msgstr ""
+
+#: app/core/auction_buttons.py:98 app/core/auction_buttons.py:220
+#: app/core/auction_buttons.py:337 app/core/auction_modal.py:158
+msgid "Bids"
+msgstr ""
+
+#: app/core/auction_buttons.py:116
+msgid "Bid amount"
+msgstr ""
+
+#: app/core/auction_buttons.py:116
+msgid "Enter bid amount"
+msgstr ""
+
+#: app/core/auction_buttons.py:127
+msgid "Error: Please enter a number."
+msgstr ""
+
+#: app/core/auction_buttons.py:132
+msgid "Error: Bid amount must be greater than 0."
+msgstr ""
+
+#: app/core/auction_buttons.py:145
+msgid "Error: Bid amount must be greater or equal than the starting price."
+msgstr ""
+
+#: app/core/auction_buttons.py:155
+msgid "Error: Bid amount must be greater than the previous."
+msgstr ""
+
+#: app/core/auction_buttons.py:161
+#, python-format
+msgid "Error: The minimum bidding increment is %(min_bid_increment)d."
+msgstr ""
+
+#: app/core/auction_buttons.py:235
+msgid "Break tie"
+msgstr ""
+
+#: app/core/auction_buttons.py:350
+msgid "Delete Auction"
+msgstr ""
+
+#: app/core/auction_buttons.py:375 app/core/auction_buttons.py:479
+msgid "[Error] Could not find server."
+msgstr ""
+
+#: app/core/auction_buttons.py:382
+msgid "You are not authorized to delete this auction!"
+msgstr ""
+
+#: app/core/auction_buttons.py:388
+msgid "This will permanently delete the auction. Are you sure?"
+msgstr ""
+
+#: app/core/auction_buttons.py:423
+#, python-format
+msgid "Auction **%(auction_name)s** has been deleted!"
+msgstr ""
+
+#: app/core/auction_buttons.py:447 app/core/auction_buttons.py:666
+msgid "End Auction"
+msgstr ""
+
+#: app/core/auction_buttons.py:447 app/core/auction_buttons.py:497
+#: app/core/auction_buttons.py:511
+msgid "Start Auction"
+msgstr ""
+
+#: app/core/auction_buttons.py:486
+msgid "You are not authorized to control this auction!"
+msgstr ""
+
+#: app/core/auction_buttons.py:514 app/core/auction_buttons.py:679
+#, python-format
+msgid "Auction **%(auction_name)s** has ended!"
+msgstr ""
+
+#: app/core/auction_buttons.py:534
+msgid "Days"
+msgstr ""
+
+#: app/core/auction_buttons.py:535
+msgid "Hours"
+msgstr ""
+
+#: app/core/auction_buttons.py:536
+msgid "Minutes"
+msgstr ""
+
+#: app/core/auction_buttons.py:540
+msgid ""
+"**Leave all at `0` for manual control. Otherwise, you will be notified "
+"via a _Private Message_ when your auction ends.**"
+msgstr ""
+
+#: app/core/auction_buttons.py:559
+msgid "Error: Please enter only integers."
+msgstr ""
+
+#: app/core/auction_buttons.py:568
+msgid "Error: Negative values are not allowed."
+msgstr ""
+
+#: app/core/auction_buttons.py:635
+msgid "Auction ends at :date:"
+msgstr ""
+
+#: app/core/auction_buttons.py:636 app/core/auction_buttons.py:644
+#, python-format
+msgid ""
+"\n"
+"Auction ends at :date: <t:%(end_date)d:f>"
+msgstr ""
+
+#: app/core/auction_buttons.py:669
+#, python-format
+msgid "Auction **%(auction_name)s** has started!"
+msgstr ""
+
+#: app/core/auction_modal.py:61
+msgid "Auction URL (optional)"
+msgstr ""
+
+#: app/core/auction_modal.py:63
+msgid "URL link"
+msgstr ""
+
+#: app/core/auction_modal.py:68
+msgid "Description (optional)"
+msgstr ""
+
+#: app/core/auction_modal.py:71
+msgid "Describe the item to be auctioned."
+msgstr ""
+
+#: app/core/auction_modal.py:77
+msgid "Channel to publish the auction"
+msgstr ""
+
+#: app/core/auction_modal.py:78
+msgid "e.g. general"
+msgstr ""
+
+#: app/core/auction_modal.py:92
+msgid "❌ You must specify a valid channel."
+msgstr ""
+
+#: app/core/auction_modal.py:109
+msgid "❌ Channel not found."
+msgstr ""
+
+#: app/core/auction_modal.py:126
+msgid "*No description provided.*"
+msgstr ""
+
+#: app/core/auction_modal.py:156
+msgid "URL"
+msgstr ""
+
+#: app/core/auction_modal.py:158
+msgid "*No bids yet.*"
+msgstr ""
+
+#: app/core/auction_modal.py:200
+#, python-format
+msgid "✔ Message sent to <#%(channel_id)s>."
+msgstr ""
+
+#: app/core/auction_modal.py:205
+msgid "❌ I don't have permission to send messages to that channel."
+msgstr ""
+
+#: app/core/select_auction_type.py:39
+msgid "Choose an option..."
+msgstr ""
+
+#: app/core/select_auction_type.py:64
+msgid "Starting Price"
+msgstr ""
+
+#: app/core/select_auction_type.py:65
+msgid "Enter the starting price"
+msgstr ""
+
+#: app/core/select_auction_type.py:70
+msgid "Minimum bidding increment"
+msgstr ""
+
+#: app/core/select_auction_type.py:71
+msgid "Enter the minimum bidding increment"
+msgstr ""
+
+#: app/core/select_auction_type.py:84
+msgid "Error: Minimum bidding increment must be equal or greater than 0."
+msgstr ""
+
+#: app/core/select_auction_type.py:98
+msgid "English parameters set. Proceed to enter generic auction info."
+msgstr ""
+
+#: app/core/select_auction_type.py:113
+msgid "Minimum Value"
+msgstr ""
+
+#: app/core/select_auction_type.py:114
+msgid "Enter the minimum roll value"
+msgstr ""
+
+#: app/core/select_auction_type.py:119
+msgid "Maximum Value"
+msgstr ""
+
+#: app/core/select_auction_type.py:120
+msgid "Enter the maximum roll value"
+msgstr ""
+
+#: app/core/select_auction_type.py:133
+msgid "Error: Minimum value must be less than maximum value."
+msgstr ""
+
+#: app/core/select_auction_type.py:147
+msgid "Roll parameters set. Proceed to enter generic auction info."
+msgstr ""
+
