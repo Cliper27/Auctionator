@@ -192,7 +192,7 @@ async def check_auctions():
         auction_id = auction_data["auction"]["id"]
         author_id = auction_data["auction"]["author_id"]
         _ = get_translator(
-            auction_data["auction"].get("language") or LANGUAGE.EN
+            LANGUAGE(auction_data["auction"]["language"] or LANGUAGE.EN.value)
         ).gettext
         Database.close_auction(auction_id)
 
