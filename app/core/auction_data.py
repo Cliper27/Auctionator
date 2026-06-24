@@ -4,8 +4,9 @@ import logging
 
 from discord import Message, Attachment, User, Member
 
-from .auction_types import ALLOWED_TYPES, Bid, Roll, English
-from app.db import Database
+from .types import SUPPORTED_AUCTION_TYPES, Roll, English, AuctionTypes
+from .bid import Bid
+from ..db import Database
 
 
 logger = logging.getLogger(__name__)
@@ -25,14 +26,14 @@ class Auction:
     def __post_init__(self):
         self.state: str = "closed"
         self.bids: list[Bid] = []
-        if self.auction_type_name not in ALLOWED_TYPES:
+        if self.auction_type_name not in SUPPORTED_AUCTION_TYPES:
             raise NotImplementedError(
                 f"Auction type {self.auction_type_name} not implemented."
             )
 
-        if self.auction_type_name.lower() == "roll":
+        if self.auction_type_name.lower() == AuctionTypes.ROLL.value:
             self.auction = Roll(**self.auction_params)
-        if self.auction_type_name.lower() == "english":
+        if self.auction_type_name.lower() == AuctionTypes.ENGLISH.value:
             self.auction = English(**self.auction_params)
 
         if self.message_ and self.message_.guild and self.message_.channel:

@@ -5,8 +5,9 @@ from datetime import datetime, timedelta
 from discord import ui, ButtonStyle, Interaction, Message, NotFound
 from discord.ui import View, Button, button, Modal, TextInput, TextDisplay
 
-from .auction_data import Bid
-from app.db import Database
+from .bid import Bid
+from .types import AuctionTypes
+from ..db import Database
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +41,7 @@ class BidButton(ui.Button):
         auction_params = auction_data[f"{auction_type}_params"]
         bid_authors = set([b["author_id"] for b in auction_data["bids"]])
 
-        if auction_type == "roll":
+        if auction_type == AuctionTypes.ROLL.value:
             if interaction.user.id in bid_authors:
                 await interaction.response.send_message(
                     "This auction only accepts one bid per player... "
@@ -79,7 +80,7 @@ class BidButton(ui.Button):
             new_embed.set_field_at(-2, name="", value=value_usr, inline=True)
             new_embed.set_field_at(-1, name="", value=value_bid, inline=True)
             await interaction.message.edit(embed=new_embed, attachments=[])
-        elif auction_type == "english":
+        elif auction_type == AuctionTypes.ENGLISH.value:
             await interaction.response.send_modal(EnglishBidAmountModal(auction_data))
 
 
@@ -233,7 +234,7 @@ class BreakTieButton(ui.Button):
         if value_bid is None:
             value_bid = ""
 
-        if auction_type == "roll":
+        if auction_type == AuctionTypes.ROLL.value:
             old_bids = auction_data["bids"]
             tie_breakers = [b["tie_breaker"] for b in old_bids]
             if not all(x == 0 for x in tie_breakers):

@@ -6,6 +6,9 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.auction_data import Auction
 
+from ..core.types import AuctionTypes
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -503,7 +506,7 @@ class Database:
         cursor: sqlite3.Cursor, auction_id: int | None, auction: "Auction"
     ) -> dict:
         param_values = {}
-        if auction.auction_type_name == "english":
+        if auction.auction_type_name == AuctionTypes.ENGLISH.value:
             param_values = {
                 "auction_id": auction_id,
                 "min_bid_increment": auction.auction.min_bid_increment,  # pyright: ignore[reportAttributeAccessIssue]
@@ -514,7 +517,7 @@ class Database:
                 "VALUES (:auction_id, :min_bid_increment, :starting_price);",
                 param_values,
             )
-        elif auction.auction_type_name == "roll":
+        elif auction.auction_type_name == AuctionTypes.ROLL.value:
             param_values = {
                 "auction_id": auction_id,
                 "min_value": auction.auction.min_value,  # pyright: ignore[reportAttributeAccessIssue]

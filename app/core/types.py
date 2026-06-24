@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from typing import Any, Iterable, TYPE_CHECKING
+from typing import Any, Iterable, Final, ClassVar, TYPE_CHECKING
+from enum import StrEnum
 
 from discord import User, Member, Attachment
 from discord.ext.commands import Bot
@@ -41,3 +42,52 @@ class AuctionGenericParams:
                     raise KeyError(k)
 
         return result
+
+
+class Roll:
+    generic_description: ClassVar[str] = (
+        "Each player rolls a random number from `min_value` to `max_value`. "
+        "The highest number wins.\n"
+        "Numbers are integers. By default, there can be several winners. "
+        "To break a tie, all winners reroll."
+    )  # max 100 chars before '\n'
+
+    def __init__(self, min_value: int = 1, max_value: int = 100):
+        self.auction_id: int | None = None
+        self.min_value = min_value
+        self.max_value = max_value
+        self.description: str = (
+            f"Each player rolls a random number from `{min_value}` to `{max_value}`."
+            "\nThe highest number wins."
+            "\nTo break a tie, all winners reroll."
+        )
+
+
+class English:
+    generic_description: ClassVar[str] = (
+        "Open ascending price auction. A minimum bidding increment can be set."
+        "Highest bid wins.\n"
+    )  # max 100 chars before '\n'
+
+    def __init__(self, min_bid_increment: float = 0.0, starting_price: float = 0.0):
+        self.auction_id: int | None = None
+        self.min_bid_increment = min_bid_increment
+        self.starting_price = starting_price
+        self.description: str = (
+            "Open ascending price auction."
+            f"\nMinimum bidding increment: `{min_bid_increment}`"
+            f"\nStarting price: `{starting_price}`\n"
+        )
+
+
+class AuctionTypes(StrEnum):
+    ROLL = "roll"
+    ENGLISH = "english"
+
+
+SUPPORTED_AUCTION_TYPES: Final[dict[AuctionTypes, str]] = {
+    AuctionTypes.ROLL: Roll.generic_description[: Roll.generic_description.index("\n")],
+    AuctionTypes.ENGLISH: English.generic_description[
+        : English.generic_description.index("\n")
+    ],
+}

@@ -17,7 +17,7 @@ import discord.utils
 
 from . import English
 from .auction_data import Auction
-from .auction_types import Roll
+from .types import Roll, AuctionTypes
 from .auction_buttons import (
     BidButton,
     BreakTieButton,
@@ -127,7 +127,7 @@ class AuctionModal(ui.Modal, title="Create Auction"):
         )
         self.embed.set_thumbnail(url=f"attachment://{self.thumbnail_image}")
 
-        if self.auction_type == "roll":
+        if self.auction_type == AuctionTypes.ROLL.value:
             au = Roll(
                 min_value=self.auction_params["min_value"],
                 max_value=self.auction_params["max_value"],
@@ -137,7 +137,7 @@ class AuctionModal(ui.Modal, title="Create Auction"):
                 value=au.description,
                 inline=False,
             )
-        elif self.auction_type == "english":
+        elif self.auction_type == AuctionTypes.ENGLISH.value:
             au = English(
                 min_bid_increment=self.auction_params["min_bid_increment"],
                 starting_price=self.auction_params["starting_price"],
@@ -167,7 +167,7 @@ class AuctionModal(ui.Modal, title="Create Auction"):
 
         buttons_view = ui.View(timeout=None)
         buttons_view.add_item(BidButton(custom_id=f"bid_button:{auction_id}"))
-        if self.auction_type == "roll":
+        if self.auction_type == AuctionTypes.ROLL.value:
             buttons_view.add_item(
                 BreakTieButton(custom_id=f"break_tie_button:{auction_id}")
             )

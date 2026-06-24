@@ -19,15 +19,16 @@ from discord.ext import commands, tasks
 
 from app.core import (
     SelectAuctionTypeView,
-    ALLOWED_TYPES,
+    SUPPORTED_AUCTION_TYPES,
     BidButton,
     BreakTieButton,
     AuctionControlButton,
     DeleteButton,
     AuctionGenericParams,
+    AuctionTypes,
 )
 from app.db import Database
-from app.i18n import LANGUAGE
+from app.i18n import LANGUAGE, get_translator
 from app import __version__
 
 logger = logging.getLogger(__name__)
@@ -51,7 +52,7 @@ def regenerate_buttons(auction: dict):
 
     buttons_view = ui.View(timeout=None)
     buttons_view.add_item(BidButton(custom_id=f"bid_button:{auction_id}", start=state))
-    if auction["type"] == "roll":
+    if auction["type"] == AuctionTypes.ROLL.value:
         buttons_view.add_item(
             BreakTieButton(custom_id=f"break_tie_button:{auction_id}")
         )
@@ -78,16 +79,18 @@ async def create(
     image: Optional[Attachment] = None,
     language: Optional[LANGUAGE] = None,
 ) -> None:
+    lang = language or LANGUAGE.EN
     agp = AuctionGenericParams(
         name=auction_name,
         bot=bot,
         author=interaction.user,
         image=image,
-        language=language or LANGUAGE.EN,
+        language=lang,
     )
+    _ = get_translator(lang).gettext
     select_auction_type_view = SelectAuctionTypeView(agp)
     await interaction.response.send_message(
-        "Choose the type of auction:", view=select_auction_type_view, ephemeral=True
+        _("Choose the type of auction:"), view=select_auction_type_view, ephemeral=True
     )
     message = await interaction.original_response()
     select_auction_type_view.message = message
@@ -138,8 +141,8 @@ async def help_(interaction: Interaction):
     embed.add_field(name="Commands", value=value, inline=False)
 
     value = "Currently, the supported auction types are:\n"
-    for k, v in ALLOWED_TYPES.items():
-        value += f" - **{k}**: {v}\n"
+    for k, v in SUPPORTED_AUCTION_TYPES.items():
+        value += f" - **{k.value}**: {v}\n"
     embed.add_field(name="Auction types", value=value, inline=False)
     embed.add_field(
         name="Community discord", value="https://discord.gg/U5eCmu79wD", inline=False

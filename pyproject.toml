@@ -10,3 +10,6 @@ dependencies = [
     "dotenv>=0.9.9",
     "polib>=1.2.0",
 ]
+
+[dependency-groups]
+dev = ["babel>=2.18.0"]

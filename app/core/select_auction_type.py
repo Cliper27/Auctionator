@@ -3,9 +3,10 @@ import logging
 from discord import Interaction, SelectOption, ButtonStyle, InteractionMessage
 from discord.ui import View, Select, Modal, TextInput, Button, button
 
-from .auction_types import ALLOWED_TYPES
+from .types import SUPPORTED_AUCTION_TYPES
 from .auction_modal import AuctionModal
-from .types import AuctionGenericParams
+from .types import AuctionGenericParams, AuctionTypes
+from ..i18n import get_translator
 
 
 logger = logging.getLogger(__name__)
@@ -28,11 +29,14 @@ class SelectAuctionTypeView(View):
 class SelectAuctionType(Select):
     def __init__(self, parent_view: SelectAuctionTypeView):
         self.parent_view = parent_view
+        _ = get_translator(self.parent_view.auction_generic_params.language).gettext
+
         options = [
-            SelectOption(label=k, description=v) for k, v in ALLOWED_TYPES.items()
+            SelectOption(label=k.value, description=v)
+            for k, v in SUPPORTED_AUCTION_TYPES.items()
         ]
         super().__init__(
-            placeholder="Choose an option...",
+            placeholder=_("Choose an option..."),
             options=options,
             min_values=1,
             max_values=1,
@@ -40,9 +44,9 @@ class SelectAuctionType(Select):
 
     async def callback(self, interaction: Interaction):
         self.parent_view.selected_auction_type = self.values[0].lower()
-        if self.values[0].lower() == "roll":
+        if self.values[0].lower() == AuctionTypes.ROLL.value:
             await interaction.response.send_modal(RollParametersModal(self.parent_view))
-        elif self.values[0].lower() == "english":
+        elif self.values[0].lower() == AuctionTypes.ENGLISH.value:
             await interaction.response.send_modal(
                 EnglishParametersModal(self.parent_view)
             )
