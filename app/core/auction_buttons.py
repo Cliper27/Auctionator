@@ -6,18 +6,25 @@ from discord import ui, ButtonStyle, Interaction, Message, NotFound
 from discord.ui import View, Button, button, Modal, TextInput, TextDisplay
 
 from .bid import Bid
-from .types import AuctionTypes
+from .types import AuctionTypes, AuctionState
 from ..db import Database
 
 logger = logging.getLogger(__name__)
 
 
 class BidButton(ui.Button):
-    def __init__(self, custom_id=None, start="closed"):
-        style = ButtonStyle.success if start == "open" else ButtonStyle.danger
-        disabled = False if start == "open" else True
+    def __init__(
+        self, custom_id: str | None = None, start: AuctionState = AuctionState.CLOSED
+    ):
         super().__init__(
-            label="Bid", style=style, disabled=disabled, custom_id=custom_id
+            label="Bid",
+            style=(
+                ButtonStyle.success
+                if start == AuctionState.OPEN
+                else ButtonStyle.danger
+            ),
+            disabled=start != AuctionState.OPEN,
+            custom_id=custom_id,
         )
 
     async def callback(self, interaction: Interaction):
@@ -389,11 +396,16 @@ class ConfirmationView(View):
 
 
 class AuctionControlButton(ui.Button):
-    def __init__(self, custom_id=None, start="closed"):
-        label = "End Auction" if start == "open" else "Start Auction"
-        super().__init__(label=label, style=ButtonStyle.primary, custom_id=custom_id)
+    def __init__(
+        self, custom_id: str | None = None, start: AuctionState = AuctionState.CLOSED
+    ):
+        super().__init__(
+            label="End Auction" if start == AuctionState.OPEN else "Start Auction",
+            style=ButtonStyle.primary,
+            custom_id=custom_id,
+        )
 
-    async def callback(self, interaction: Interaction):
+    async def callback(self, interaction: Interaction) -> None:
         if interaction.message is None:
             logger.error("interaction.message is None in AuctionControlButton")
             await interaction.response.send_message(

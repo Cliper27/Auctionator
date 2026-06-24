@@ -26,6 +26,7 @@ from app.core import (
     DeleteButton,
     AuctionGenericParams,
     AuctionTypes,
+    AuctionState,
 )
 from app.db import Database
 from app.i18n import LANGUAGE, get_translator
@@ -54,17 +55,19 @@ def regenerate_buttons(auction: dict):
     if auction["ends_at"]:
         if datetime.now() >= datetime.strptime(auction["ends_at"], "%Y-%m-%d %H:%M:%S"):
             Database.close_auction(auction_id)
-            state = "close"
+            state = AuctionState.CLOSED.value
 
     buttons_view = ui.View(timeout=None)
-    buttons_view.add_item(BidButton(custom_id=f"bid_button:{auction_id}", start=state))
+    buttons_view.add_item(
+        BidButton(custom_id=f"bid_button:{auction_id}", start=AuctionState(state))
+    )
     if auction["type"] == AuctionTypes.ROLL.value:
         buttons_view.add_item(
             BreakTieButton(custom_id=f"break_tie_button:{auction_id}")
         )
     buttons_view.add_item(
         AuctionControlButton(
-            custom_id=f"auction_control_button:{auction_id}", start=state
+            custom_id=f"auction_control_button:{auction_id}", start=AuctionState(state)
         )
     )
     buttons_view.add_item(DeleteButton(custom_id=f"delete_button:{auction_id}"))

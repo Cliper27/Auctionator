@@ -4,7 +4,7 @@ import logging
 
 from discord import Message, Attachment, User, Member
 
-from .types import SUPPORTED_AUCTION_TYPES, Roll, English, AuctionTypes
+from .types import SUPPORTED_AUCTION_TYPES, Roll, English, AuctionTypes, AuctionState
 from .bid import Bid
 from ..db import Database
 from ..i18n import LANGUAGE
@@ -26,7 +26,7 @@ class Auction:
     description: Optional[str] = None
 
     def __post_init__(self):
-        self.state: str = "closed"
+        self.state: AuctionState = AuctionState.CLOSED
         self.bids: list[Bid] = []
         if self.auction_type_name not in SUPPORTED_AUCTION_TYPES:
             raise NotImplementedError(
@@ -73,7 +73,7 @@ class Auction:
             return
 
         Database.close_auction(self.auction.auction_id)
-        self.state: str = "closed"
+        self.state = AuctionState.CLOSED
 
     def open(self):
         if self.auction.auction_id is None:
@@ -81,7 +81,7 @@ class Auction:
             return
 
         Database.open_auction(self.auction.auction_id)
-        self.state: str = "open"
+        self.state = AuctionState.OPEN
 
     def delete(self):
         if self.auction.auction_id is None:

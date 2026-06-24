@@ -91,3 +91,8 @@ SUPPORTED_AUCTION_TYPES: Final[dict[AuctionTypes, str]] = {
         : English.generic_description.index("\n")
     ],
 }
+
+
+class AuctionState(StrEnum):
+    OPEN = "open"
+    CLOSED = "closed"

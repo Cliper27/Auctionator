@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.auction_data import Auction
 
-from ..core.types import AuctionTypes
+from ..core.types import AuctionTypes, AuctionState
 
 
 logger = logging.getLogger(__name__)
@@ -33,11 +33,11 @@ class Database:
 
     @staticmethod
     def close_auction(auction_id: int) -> None:
-        Database._change_auction_state(auction_id, "closed")
+        Database._change_auction_state(auction_id, AuctionState.CLOSED.value)
 
     @staticmethod
     def open_auction(auction_id: int) -> None:
-        Database._change_auction_state(auction_id, "open")
+        Database._change_auction_state(auction_id, AuctionState.OPEN.value)
 
     @staticmethod
     def get_expired_auctions() -> list | None:
@@ -487,7 +487,7 @@ class Database:
         auction_values = {
             "message_id": auction.message.id if auction.message else None,
             "name": auction.name,
-            "state": auction.state,
+            "state": auction.state.value,
             "language": auction.language.value,
             "author_id": auction.author.id,
             "type": auction.auction_type_name.lower(),
