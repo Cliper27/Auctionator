@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-06-25 11:07+0200\n"
+"POT-Creation-Date: 2026-06-25 11:30+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -88,7 +88,7 @@ msgid ""
 msgstr ""
 
 #: app/core/auction_buttons.py:98 app/core/auction_buttons.py:229
-#: app/core/auction_buttons.py:346 app/core/auction_modal.py:158
+#: app/core/auction_buttons.py:346 app/core/auction_modal.py:159
 msgid "Bids"
 msgstr ""
 
@@ -262,20 +262,20 @@ msgstr ""
 msgid "*No description provided.*"
 msgstr ""
 
-#: app/core/auction_modal.py:156
+#: app/core/auction_modal.py:157
 msgid "URL"
 msgstr ""
 
-#: app/core/auction_modal.py:158
+#: app/core/auction_modal.py:159
 msgid "*No bids yet.*"
 msgstr ""
 
-#: app/core/auction_modal.py:200
+#: app/core/auction_modal.py:201
 #, python-format
 msgid "✔ Message sent to <#%(channel_id)s>."
 msgstr ""
 
-#: app/core/auction_modal.py:205
+#: app/core/auction_modal.py:206
 msgid "❌ I don't have permission to send messages to that channel."
 msgstr ""
 
