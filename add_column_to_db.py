@@ -1,13 +1,15 @@
 import sqlite3
 
+from app.globals import db_path
+
 table = "auction"
-column = "ends_at"
+column = "language"
 
 
 def main() -> None:
-    conn = sqlite3.connect("../../auctionator.db")
+    conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
-    cursor.execute(f"ALTER TABLE {table} ADD COLUMN {column} TIMESTAMP DEFAULT NULL;")
+    cursor.execute(f'ALTER TABLE {table} ADD COLUMN {column} TEXT DEFAULT "en";')
     conn.commit()
 
     print(f"Column {column} inserted successfully into {table}")

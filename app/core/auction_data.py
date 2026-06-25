@@ -4,8 +4,10 @@ import logging
 
 from discord import Message, Attachment, User, Member
 
-from .auction_types import ALLOWED_TYPES, Bid, Roll, English
-from app.db import Database
+from .types import AUCTION_TYPES, AuctionTypes, AuctionState
+from .bid import Bid
+from ..db import Database
+from ..i18n import LANGUAGE
 
 
 logger = logging.getLogger(__name__)
@@ -17,23 +19,23 @@ class Auction:
     auction_type_name: str
     auction_params: dict
     author: User | Member
+    language: LANGUAGE = LANGUAGE.EN
     message_: Message | None = None
     image: Optional[Attachment] = None
     url: Optional[str] = None
     description: Optional[str] = None
 
     def __post_init__(self):
-        self.state: str = "closed"
+        self.state: AuctionState = AuctionState.CLOSED
         self.bids: list[Bid] = []
-        if self.auction_type_name not in ALLOWED_TYPES:
+        if self.auction_type_name not in AuctionTypes:
             raise NotImplementedError(
                 f"Auction type {self.auction_type_name} not implemented."
             )
 
-        if self.auction_type_name.lower() == "roll":
-            self.auction = Roll(**self.auction_params)
-        if self.auction_type_name.lower() == "english":
-            self.auction = English(**self.auction_params)
+        self.auction = AUCTION_TYPES[AuctionTypes(self.auction_type_name)](
+            **self.auction_params, language=self.language
+        )
 
         if self.message_ and self.message_.guild and self.message_.channel:
             self.message_url = f"https://discord.com/channels/{self.message_.guild.id}/{self.message_.channel.id}/{self.message_.id}"
@@ -70,7 +72,7 @@ class Auction:
             return
 
         Database.close_auction(self.auction.auction_id)
-        self.state: str = "closed"
+        self.state = AuctionState.CLOSED
 
     def open(self):
         if self.auction.auction_id is None:
@@ -78,7 +80,7 @@ class Auction:
             return
 
         Database.open_auction(self.auction.auction_id)
-        self.state: str = "open"
+        self.state = AuctionState.OPEN
 
     def delete(self):
         if self.auction.auction_id is None:

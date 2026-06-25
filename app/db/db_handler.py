@@ -6,6 +6,9 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.auction_data import Auction
 
+from ..core.types import AuctionTypes, AuctionState
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -30,11 +33,11 @@ class Database:
 
     @staticmethod
     def close_auction(auction_id: int) -> None:
-        Database._change_auction_state(auction_id, "closed")
+        Database._change_auction_state(auction_id, AuctionState.CLOSED.value)
 
     @staticmethod
     def open_auction(auction_id: int) -> None:
-        Database._change_auction_state(auction_id, "open")
+        Database._change_auction_state(auction_id, AuctionState.OPEN.value)
 
     @staticmethod
     def get_expired_auctions() -> list | None:
@@ -78,7 +81,7 @@ class Database:
             cursor = Database.conn.cursor()
             vals = ", ".join("?" * len(message_ids))
             cursor.execute(
-                f"SELECT id, message_id, type, state, ends_at FROM auction WHERE message_id IN ({vals})",
+                f"SELECT id, message_id, type, state, ends_at, language FROM auction WHERE message_id IN ({vals})",
                 message_ids,
             )
             auctions = cursor.fetchall()
@@ -484,7 +487,8 @@ class Database:
         auction_values = {
             "message_id": auction.message.id if auction.message else None,
             "name": auction.name,
-            "state": auction.state,
+            "state": auction.state.value,
+            "language": auction.language.value,
             "author_id": auction.author.id,
             "type": auction.auction_type_name.lower(),
             "image_url": auction.image.url if auction.image else None,
@@ -492,8 +496,8 @@ class Database:
             "description": auction.description,
         }
         cursor.execute(
-            "INSERT INTO auction (message_id, name, state, author_id, type, image_url, url, description) "
-            "VALUES (:message_id, :name, :state, :author_id, :type, :image_url, :url, :description);",
+            "INSERT INTO auction (message_id, name, state, language, author_id, type, image_url, url, description) "
+            "VALUES (:message_id, :name, :state, :language, :author_id, :type, :image_url, :url, :description);",
             auction_values,
         )
         return auction_values
@@ -503,7 +507,7 @@ class Database:
         cursor: sqlite3.Cursor, auction_id: int | None, auction: "Auction"
     ) -> dict:
         param_values = {}
-        if auction.auction_type_name == "english":
+        if auction.auction_type_name == AuctionTypes.ENGLISH.value:
             param_values = {
                 "auction_id": auction_id,
                 "min_bid_increment": auction.auction.min_bid_increment,  # pyright: ignore[reportAttributeAccessIssue]
@@ -514,7 +518,7 @@ class Database:
                 "VALUES (:auction_id, :min_bid_increment, :starting_price);",
                 param_values,
             )
-        elif auction.auction_type_name == "roll":
+        elif auction.auction_type_name == AuctionTypes.ROLL.value:
             param_values = {
                 "auction_id": auction_id,
                 "min_value": auction.auction.min_value,  # pyright: ignore[reportAttributeAccessIssue]

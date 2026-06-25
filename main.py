@@ -5,18 +5,31 @@ from typing import Final, Optional
 from datetime import datetime
 
 from dotenv import load_dotenv
-from discord import Intents, Interaction, Attachment, Embed, NotFound, ui, Forbidden
+from discord import (
+    Intents,
+    Interaction,
+    Attachment,
+    Embed,
+    NotFound,
+    ui,
+    Forbidden,
+    app_commands,
+)
 from discord.ext import commands, tasks
 
 from app.core import (
     SelectAuctionTypeView,
-    ALLOWED_TYPES,
+    AUCTION_TYPES,
     BidButton,
     BreakTieButton,
     AuctionControlButton,
     DeleteButton,
+    AuctionGenericParams,
+    AuctionTypes,
+    AuctionState,
 )
 from app.db import Database
+from app.i18n import LANGUAGE, get_translator
 from app import __version__
 
 logger = logging.getLogger(__name__)
@@ -28,61 +41,95 @@ COMMAND_PREFIX: Final[str] = "/"
 intents: Intents = Intents.default()
 intents.message_content = True  # NOQA
 bot: commands.Bot = commands.Bot(command_prefix=COMMAND_PREFIX, intents=intents)
+language_choices = app_commands.choices(
+    language=[
+        app_commands.Choice(name="English", value=LANGUAGE.EN.value),
+        app_commands.Choice(name="Spanish", value=LANGUAGE.ES.value),
+        app_commands.Choice(name="Korean", value=LANGUAGE.KO.value),
+    ]
+)
 
 
 def regenerate_buttons(auction: dict):
+    language = LANGUAGE(auction["language"] or LANGUAGE.EN.value)
     auction_id = auction["id"]
     state = auction["state"]
     if auction["ends_at"]:
         if datetime.now() >= datetime.strptime(auction["ends_at"], "%Y-%m-%d %H:%M:%S"):
             Database.close_auction(auction_id)
-            state = "close"
+            state = AuctionState.CLOSED.value
 
     buttons_view = ui.View(timeout=None)
-    buttons_view.add_item(BidButton(custom_id=f"bid_button:{auction_id}", start=state))
-    if auction["type"] == "roll":
+    buttons_view.add_item(
+        BidButton(
+            custom_id=f"bid_button:{auction_id}",
+            start=AuctionState(state),
+            language=language,
+        )
+    )
+    if auction["type"] == AuctionTypes.ROLL.value:
         buttons_view.add_item(
-            BreakTieButton(custom_id=f"break_tie_button:{auction_id}")
+            BreakTieButton(
+                custom_id=f"break_tie_button:{auction_id}", language=language
+            )
         )
     buttons_view.add_item(
         AuctionControlButton(
-            custom_id=f"auction_control_button:{auction_id}", start=state
+            custom_id=f"auction_control_button:{auction_id}",
+            start=AuctionState(state),
+            language=language,
         )
     )
-    buttons_view.add_item(DeleteButton(custom_id=f"delete_button:{auction_id}"))
+    buttons_view.add_item(
+        DeleteButton(custom_id=f"delete_button:{auction_id}", language=language)
+    )
     return buttons_view
 
 
 @bot.tree.command(name="create_auction", description="Create a new auction.")
+@language_choices
 async def create(
-    interaction: Interaction, *, auction_name: str, image: Optional[Attachment] = None
+    interaction: Interaction,
+    *,
+    auction_name: str,
+    image: Optional[Attachment] = None,
+    language: Optional[LANGUAGE] = None,
 ) -> None:
-    auction_generic_params = {
-        "name": auction_name,
-        "bot": bot,
-        "author": interaction.user,
-        "image": image,
-    }
-    select_auction_type_view = SelectAuctionTypeView(auction_generic_params)
+    lang = language or LANGUAGE.EN
+    agp = AuctionGenericParams(
+        name=auction_name,
+        bot=bot,
+        author=interaction.user,
+        image=image,
+        language=lang,
+    )
+    _ = get_translator(lang).gettext
+    select_auction_type_view = SelectAuctionTypeView(agp)
     await interaction.response.send_message(
-        "Choose the type of auction:", view=select_auction_type_view, ephemeral=True
+        _("Choose the type of auction:"), view=select_auction_type_view, ephemeral=True
     )
     message = await interaction.original_response()
     select_auction_type_view.message = message
 
 
 @bot.tree.command(name="list_auctions", description="List all currently open auctions.")
-async def list_(interaction: Interaction) -> None:
+@language_choices
+async def list_(interaction: Interaction, language: Optional[LANGUAGE] = None) -> None:
+    lang = language or LANGUAGE.EN
+    _ = get_translator(lang).gettext
+
     if interaction.guild is None:
         logger.error("interaction.guild is None in list command.")
-        await interaction.response.send_message("Something went wrong!", ephemeral=True)
+        await interaction.response.send_message(
+            _("Something went wrong!"), ephemeral=True
+        )
         return
 
     result = Database.get_auctions_in_server(interaction.guild.id)
     if result is None:
         logger.error("result is None in command list_")
         await interaction.response.send_message(
-            "Something went wrong...", ephemeral=True
+            _("Something went wrong..."), ephemeral=True
         )
         return
 
@@ -91,39 +138,46 @@ async def list_(interaction: Interaction) -> None:
         msg_url = f"[{au['name']}]({au['message_url']})"
         s += f"**{msg_url}** \t `{au['state']}`\n"
     if not s:
-        s = "*There are no auctions at this moment.*"
+        s = _("*There are no auctions at this moment.*")
     await interaction.response.send_message(s, ephemeral=True)
 
 
 @bot.tree.command(name="help", description="Lists all available commands")
-async def help_(interaction: Interaction):
+@language_choices
+async def help_(interaction: Interaction, language: Optional[LANGUAGE] = None) -> None:
+    lang = language or LANGUAGE.EN
+    _ = get_translator(lang).gettext
+
     embed = Embed(
-        title="Hello there!",
+        title=_("Hello there!"),
         color=0x583C2C,
-        description="I'm a bot that handles auctions. "
-        "You can create an auction with the command "
-        "```/create_auction <aucton_name> <image(optional)>``` "
-        "The resulting auction will have:\n"
-        " - a `Bid` button,\n"
-        " - a `Start/End auction` button to allow/disallow additional bids,\n"
-        " - a `Delete auction` button,\n"
-        " - and, depending on the type of auction, a `Break tie` button.\n",
+        description=_(
+            "I'm a bot that handles auctions. You can create an auction with the "
+            "command ```/create_auction <auction_name> [image] [language]```. The "
+            "resulting auction will have:\n"
+            " - a `Bid` button,\n"
+            " - a `Start/End auction` button to allow/disallow additional bids,\n"
+            " - a `Delete auction` button,\n"
+            " - and, depending on the type of auction, a `Break tie` button.\n"
+        ),
     )
     value = ""
     for slash_cmd in bot.tree.walk_commands():
         if slash_cmd.name != "help":
             value += f" - `{slash_cmd.name}`: {slash_cmd.description}\n"
-    embed.add_field(name="Commands", value=value, inline=False)
+    embed.add_field(name=_("Commands"), value=value, inline=False)
 
-    value = "Currently, the supported auction types are:\n"
-    for k, v in ALLOWED_TYPES.items():
-        value += f" - **{k}**: {v}\n"
-    embed.add_field(name="Auction types", value=value, inline=False)
+    value = _("Currently, the supported auction types are:\n")
+    for k, cls in AUCTION_TYPES.items():
+        gd = cls.generic_description(_)
+        gd = gd[: gd.index("\n")]
+        value += f" - **{k.value}**: {gd}\n"
+    embed.add_field(name=_("Auction types"), value=value, inline=False)
     embed.add_field(
-        name="Community discord", value="https://discord.gg/U5eCmu79wD", inline=False
+        name=_("Community discord"), value="https://discord.gg/U5eCmu79wD", inline=False
     )
     embed.add_field(
-        name="Donate :hearts:", value="https://ko-fi.com/cliper27", inline=False
+        name=_("Donations :hearts:"), value="https://ko-fi.com/cliper27", inline=False
     )
     await interaction.response.send_message(embed=embed, ephemeral=True)
 
@@ -139,6 +193,9 @@ async def check_auctions():
     for auction_data in expired_auctions:
         auction_id = auction_data["auction"]["id"]
         author_id = auction_data["auction"]["author_id"]
+        _ = get_translator(
+            LANGUAGE(auction_data["auction"]["language"] or LANGUAGE.EN.value)
+        ).gettext
         Database.close_auction(auction_id)
 
         channel = bot.get_channel(auction_data["message"]["channel_id"])
@@ -170,7 +227,9 @@ async def check_auctions():
                 name = auction_data["auction"]["name"]
                 url = auction_data["message"]["url"]
                 msg_url = f"[{name}]({url})"
-                await author.send(f"Your auction **{msg_url}** has ended!")
+                await author.send(
+                    _("Your auction **%(msg_url)s** has ended!") % {"msg_url": msg_url}
+                )
             except Forbidden:
                 logger.warning(f"Could not DM user {author_id}.")
 
