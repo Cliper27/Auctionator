@@ -1,6 +1,11 @@
 default:
     @just --list
 
+# Create the database
+[group("database")]
+create:
+    uv run create_schema.py
+
 # Extract strings from source code into the POT template
 [group("i18n")]
 extract:

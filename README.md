@@ -19,12 +19,32 @@ https://discordbotlist.com/bots/auctionator
 # Self-hosting
 To host the bot yourself, follow these steps:
 
-### 1. Install dependencies
-- [Python](https://www.python.org/) 3.12
-- `pip install -r requirements.txt`
+### 1. Install the python
+The [python](https://www.python.org/) version is defined in [`.python-version`](https://github.com/Cliper27/Auctionator/blob/main/.python-version)
 
-### 2. Create the database
-- `python create_schema.py`
 
-### 3. Use your discord token
+### 2. Install dependencies
+```sh
+uv sync
+```
+
+### 3. Create the database
+```sh
+uv run create_schema.py
+```
+or use `just`:
+```sh
+just create
+```
+
+### 4. Compile transaltions
+```sh
+uv run compile_translations.py
+```
+or use `just`:
+```sh
+just compile
+```
+
+### 5. Use your discord token
 - Create a `.env` file with this content: `DISCORD_TOKEN=your_token`
