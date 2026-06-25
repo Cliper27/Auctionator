@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any, Iterable, Final, ClassVar, TYPE_CHECKING
+from typing import Any, Iterable, Final, Callable, TYPE_CHECKING
 from enum import StrEnum
 
 from discord import User, Member, Attachment
@@ -8,7 +8,7 @@ from discord.ext.commands import Bot
 if TYPE_CHECKING:
     from discord.abc import MessageableChannel
 
-from ..i18n import LANGUAGE
+from ..i18n import LANGUAGE, get_translator
 
 
 @dataclass
@@ -45,39 +45,63 @@ class AuctionGenericParams:
 
 
 class Roll:
-    generic_description: ClassVar[str] = (
-        "Each player rolls a random number from `min_value` to `max_value`. "
-        "The highest number wins.\n"
-        "Numbers are integers. By default, there can be several winners. "
-        "To break a tie, all winners reroll."
-    )  # max 100 chars before '\n'
-
-    def __init__(self, min_value: int = 1, max_value: int = 100):
+    def __init__(
+        self, min_value: int = 1, max_value: int = 100, language: LANGUAGE = LANGUAGE.EN
+    ) -> None:
         self.auction_id: int | None = None
         self.min_value = min_value
         self.max_value = max_value
-        self.description: str = (
-            f"Each player rolls a random number from `{min_value}` to `{max_value}`."
+        self.language = language
+
+    @property
+    def description(self) -> str:
+        _ = get_translator(self.language).gettext
+        return _(
+            "Each person rolls a random number from `%(min_value)d` to `%(max_value)d`."
             "\nThe highest number wins."
             "\nTo break a tie, all winners reroll."
-        )
+        ) % {"min_value": self.min_value, "max_value": self.max_value}
+
+    @staticmethod
+    def generic_description(_: Callable[[str], str]) -> str:
+        return _(
+            "Each person rolls a random number from `min_value` to `max_value`. "
+            "The highest number wins.\n"
+            "Numbers are integers. By default, there can be several winners. "
+            "To break a tie, all winners reroll."
+        )  # max 100 chars before '\n'
 
 
 class English:
-    generic_description: ClassVar[str] = (
-        "Open ascending price auction. A minimum bidding increment can be set."
-        "Highest bid wins.\n"
-    )  # max 100 chars before '\n'
-
-    def __init__(self, min_bid_increment: float = 0.0, starting_price: float = 0.0):
+    def __init__(
+        self,
+        min_bid_increment: float = 0.0,
+        starting_price: float = 0.0,
+        language: LANGUAGE = LANGUAGE.EN,
+    ):
         self.auction_id: int | None = None
         self.min_bid_increment = min_bid_increment
         self.starting_price = starting_price
-        self.description: str = (
+        self.language = language
+
+    @property
+    def description(self) -> str:
+        _ = get_translator(self.language).gettext
+        return _(
             "Open ascending price auction."
-            f"\nMinimum bidding increment: `{min_bid_increment}`"
-            f"\nStarting price: `{starting_price}`\n"
-        )
+            "\nMinimum bidding increment: `%(min_bid_increment)d`"
+            "\nStarting price: `%(starting_price)d`\n"
+        ) % {
+            "min_bid_increment": self.min_bid_increment,
+            "starting_price": self.starting_price,
+        }
+
+    @staticmethod
+    def generic_description(_: Callable[[str], str]) -> str:
+        return _(
+            "Open ascending price auction. A minimum bidding increment can be set. "
+            "Highest bid wins.\n"
+        )  # max 100 chars before '\n'
 
 
 class AuctionTypes(StrEnum):
@@ -85,11 +109,9 @@ class AuctionTypes(StrEnum):
     ENGLISH = "english"
 
 
-SUPPORTED_AUCTION_TYPES: Final[dict[AuctionTypes, str]] = {
-    AuctionTypes.ROLL: Roll.generic_description[: Roll.generic_description.index("\n")],
-    AuctionTypes.ENGLISH: English.generic_description[
-        : English.generic_description.index("\n")
-    ],
+AUCTION_TYPES: Final[dict[AuctionTypes, type[English | Roll]]] = {
+    AuctionTypes.ROLL: Roll,
+    AuctionTypes.ENGLISH: English,
 }
 
 

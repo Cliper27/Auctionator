@@ -3,7 +3,7 @@ import logging
 from discord import Interaction, SelectOption, ButtonStyle, InteractionMessage
 from discord.ui import View, Select, Modal, TextInput, Button, button
 
-from .types import SUPPORTED_AUCTION_TYPES
+from .types import AUCTION_TYPES
 from .auction_modal import AuctionModal
 from .types import AuctionGenericParams, AuctionTypes
 from ..i18n import get_translator
@@ -32,8 +32,13 @@ class SelectAuctionType(Select):
         _ = get_translator(self.parent_view.auction_generic_params.language).gettext
 
         options = [
-            SelectOption(label=k.value, description=v)
-            for k, v in SUPPORTED_AUCTION_TYPES.items()
+            SelectOption(
+                label=k.value,
+                description=cls.generic_description(_)[
+                    : cls.generic_description(_).index("\n")
+                ],
+            )
+            for k, cls in AUCTION_TYPES.items()
         ]
         super().__init__(
             placeholder=_("Choose an option..."),

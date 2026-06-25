@@ -19,7 +19,7 @@ from discord.ext import commands, tasks
 
 from app.core import (
     SelectAuctionTypeView,
-    SUPPORTED_AUCTION_TYPES,
+    AUCTION_TYPES,
     BidButton,
     BreakTieButton,
     AuctionControlButton,
@@ -167,8 +167,10 @@ async def help_(interaction: Interaction, language: Optional[LANGUAGE] = None) -
     embed.add_field(name="Commands", value=value, inline=False)
 
     value = _("Currently, the supported auction types are:\n")
-    for k, v in SUPPORTED_AUCTION_TYPES.items():
-        value += f" - **{k.value}**: {v}\n"
+    for k, cls in AUCTION_TYPES.items():
+        gd = cls.generic_description(_)
+        gd = gd[: gd.index("\n")]
+        value += f" - **{k.value}**: {gd}\n"
     embed.add_field(name=_("Auction types"), value=value, inline=False)
     embed.add_field(
         name=_("Community discord"), value="https://discord.gg/U5eCmu79wD", inline=False

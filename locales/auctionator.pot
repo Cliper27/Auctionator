@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-06-24 18:16+0200\n"
+"POT-Creation-Date: 2026-06-25 10:27+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -32,7 +32,7 @@ msgstr ""
 #: app/core/auction_buttons.py:458 app/core/auction_buttons.py:466
 #: app/core/auction_buttons.py:493 app/core/auction_buttons.py:618
 #: app/core/auction_modal.py:102 app/core/auction_modal.py:116
-#: app/core/select_auction_type.py:170 app/core/select_auction_type.py:184
+#: app/core/select_auction_type.py:175 app/core/select_auction_type.py:189
 #: main.py:131
 msgid "Something went wrong..."
 msgstr ""
@@ -48,7 +48,7 @@ msgstr ""
 #: main.py:154
 msgid ""
 "I'm a bot that handles auctions. You can create an auction with the "
-"command ```/create_auction <aucton_name> <image(optional)>``` The "
+"command ```/create_auction <auction_name> [image] [language]```. The "
 "resulting auction will have:\n"
 " - a `Bid` button,\n"
 " - a `Start/End auction` button to allow/disallow additional bids,\n"
@@ -56,23 +56,23 @@ msgid ""
 " - and, depending on the type of auction, a `Break tie` button.\n"
 msgstr ""
 
-#: main.py:170
+#: main.py:169
 msgid "Currently, the supported auction types are:\n"
 msgstr ""
 
-#: main.py:173
+#: main.py:174
 msgid "Auction types"
 msgstr ""
 
-#: main.py:175
+#: main.py:176
 msgid "Community discord"
 msgstr ""
 
-#: main.py:178
+#: main.py:179
 msgid "Donate :hearts:"
 msgstr ""
 
-#: main.py:229
+#: main.py:230
 #, python-format
 msgid "Your auction **%(msg_url)s** has ended!"
 msgstr ""
@@ -83,7 +83,7 @@ msgstr ""
 
 #: app/core/auction_buttons.py:66
 msgid ""
-"This auction only accepts one bid per player... and you already submitted"
+"This auction only accepts one bid per person... and you already submitted"
 " yours!"
 msgstr ""
 
@@ -259,55 +259,86 @@ msgstr ""
 msgid "❌ I don't have permission to send messages to that channel."
 msgstr ""
 
-#: app/core/select_auction_type.py:39
+#: app/core/select_auction_type.py:44
 msgid "Choose an option..."
 msgstr ""
 
-#: app/core/select_auction_type.py:64
+#: app/core/select_auction_type.py:69
 msgid "Starting Price"
 msgstr ""
 
-#: app/core/select_auction_type.py:65
+#: app/core/select_auction_type.py:70
 msgid "Enter the starting price"
 msgstr ""
 
-#: app/core/select_auction_type.py:70
+#: app/core/select_auction_type.py:75
 msgid "Minimum bidding increment"
 msgstr ""
 
-#: app/core/select_auction_type.py:71
+#: app/core/select_auction_type.py:76
 msgid "Enter the minimum bidding increment"
 msgstr ""
 
-#: app/core/select_auction_type.py:84
+#: app/core/select_auction_type.py:89
 msgid "Error: Minimum bidding increment must be equal or greater than 0."
 msgstr ""
 
-#: app/core/select_auction_type.py:98
+#: app/core/select_auction_type.py:103
 msgid "English parameters set. Proceed to enter generic auction info."
 msgstr ""
 
-#: app/core/select_auction_type.py:113
+#: app/core/select_auction_type.py:118
 msgid "Minimum Value"
 msgstr ""
 
-#: app/core/select_auction_type.py:114
+#: app/core/select_auction_type.py:119
 msgid "Enter the minimum roll value"
 msgstr ""
 
-#: app/core/select_auction_type.py:119
+#: app/core/select_auction_type.py:124
 msgid "Maximum Value"
 msgstr ""
 
-#: app/core/select_auction_type.py:120
+#: app/core/select_auction_type.py:125
 msgid "Enter the maximum roll value"
 msgstr ""
 
-#: app/core/select_auction_type.py:133
+#: app/core/select_auction_type.py:138
 msgid "Error: Minimum value must be less than maximum value."
 msgstr ""
 
-#: app/core/select_auction_type.py:147
+#: app/core/select_auction_type.py:152
 msgid "Roll parameters set. Proceed to enter generic auction info."
+msgstr ""
+
+#: app/core/types.py:60
+#, python-format
+msgid ""
+"Each person rolls a random number from `%(min_value)d` to "
+"`%(max_value)d`.\n"
+"The highest number wins.\n"
+"To break a tie, all winners reroll."
+msgstr ""
+
+#: app/core/types.py:68
+msgid ""
+"Each person rolls a random number from `min_value` to `max_value`. The "
+"highest number wins.\n"
+"Numbers are integers. By default, there can be several winners. To break "
+"a tie, all winners reroll."
+msgstr ""
+
+#: app/core/types.py:91
+#, python-format
+msgid ""
+"Open ascending price auction.\n"
+"Minimum bidding increment: `%(min_bid_increment)d`\n"
+"Starting price: `%(starting_price)d`\n"
+msgstr ""
+
+#: app/core/types.py:102
+msgid ""
+"Open ascending price auction. A minimum bidding increment can be set. "
+"Highest bid wins.\n"
 msgstr ""
 

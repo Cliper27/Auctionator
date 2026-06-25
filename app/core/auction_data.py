@@ -4,7 +4,7 @@ import logging
 
 from discord import Message, Attachment, User, Member
 
-from .types import SUPPORTED_AUCTION_TYPES, Roll, English, AuctionTypes, AuctionState
+from .types import AUCTION_TYPES, AuctionTypes, AuctionState
 from .bid import Bid
 from ..db import Database
 from ..i18n import LANGUAGE
@@ -28,15 +28,14 @@ class Auction:
     def __post_init__(self):
         self.state: AuctionState = AuctionState.CLOSED
         self.bids: list[Bid] = []
-        if self.auction_type_name not in SUPPORTED_AUCTION_TYPES:
+        if self.auction_type_name not in AuctionTypes:
             raise NotImplementedError(
                 f"Auction type {self.auction_type_name} not implemented."
             )
 
-        if self.auction_type_name.lower() == AuctionTypes.ROLL.value:
-            self.auction = Roll(**self.auction_params)
-        if self.auction_type_name.lower() == AuctionTypes.ENGLISH.value:
-            self.auction = English(**self.auction_params)
+        self.auction = AUCTION_TYPES[AuctionTypes(self.auction_type_name)](
+            **self.auction_params, language=self.language
+        )
 
         if self.message_ and self.message_.guild and self.message_.channel:
             self.message_url = f"https://discord.com/channels/{self.message_.guild.id}/{self.message_.channel.id}/{self.message_.id}"

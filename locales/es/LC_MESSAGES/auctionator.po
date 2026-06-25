@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-06-24 18:16+0200\n"
+"POT-Creation-Date: 2026-06-25 10:27+0200\n"
 "PO-Revision-Date: 2026-06-24 18:16+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -33,7 +33,7 @@ msgstr "¡Algo ha ido mal!"
 #: app/core/auction_buttons.py:458 app/core/auction_buttons.py:466
 #: app/core/auction_buttons.py:493 app/core/auction_buttons.py:618
 #: app/core/auction_modal.py:102 app/core/auction_modal.py:116
-#: app/core/select_auction_type.py:170 app/core/select_auction_type.py:184
+#: app/core/select_auction_type.py:175 app/core/select_auction_type.py:189
 #: main.py:131
 msgid "Something went wrong..."
 msgstr "Algo ha ido mal..."
@@ -56,31 +56,32 @@ msgid ""
 " - a `Delete auction` button,\n"
 " - and, depending on the type of auction, a `Break tie` button.\n"
 msgstr ""
-"Soy un bot que gestiona subastas. Puedes crear una subasta con el"
-"comando ```/create_auction <nombre_subasta> [imagen] [idioma]```. La "
-"subasta resultante tendrá:\n"
+"Soy un bot que gestiona subastas. Puedes crear una subasta con elcomando "
+"```/create_auction <nombre_subasta> [imagen] [idioma]```. La subasta "
+"resultante tendrá:\n"
 " - un botón `Pujar`,\n"
-" - un botón `Empezar/Terminar subasta` para habilitar/deshabilitar pujas,\n"
+" - un botón `Empezar/Terminar subasta` para habilitar/deshabilitar pujas,"
+"\n"
 " - un botón `Eliminar subasta`,\n"
 " - y, dependiendo del tipo de subasta, un botón `Desempatar`.\n"
 
-#: main.py:170
+#: main.py:169
 msgid "Currently, the supported auction types are:\n"
 msgstr "Actualmente, los tipos de subasta permitidos son:\n"
 
-#: main.py:173
+#: main.py:174
 msgid "Auction types"
 msgstr "Tipos de subasta"
 
-#: main.py:175
+#: main.py:176
 msgid "Community discord"
 msgstr "Comunidad de discord"
 
-#: main.py:178
+#: main.py:179
 msgid "Donate :hearts:"
 msgstr "Donar :hearts:"
 
-#: main.py:229
+#: main.py:230
 #, python-format
 msgid "Your auction **%(msg_url)s** has ended!"
 msgstr "¡Tu subasta **%(msg_url)s** ha terminado!"
@@ -94,8 +95,8 @@ msgid ""
 "This auction only accepts one bid per person... and you already submitted"
 " yours!"
 msgstr ""
-"Esta subasta solo permite una puja por persona... ¡y tú ya enviaste"
-" la tuya!"
+"Esta subasta solo permite una puja por persona... ¡y tú ya enviaste la "
+"tuya!"
 
 #: app/core/auction_buttons.py:98 app/core/auction_buttons.py:220
 #: app/core/auction_buttons.py:337 app/core/auction_modal.py:158
@@ -120,7 +121,9 @@ msgstr "Error: El importe de la puja debe de ser mayor que 0."
 
 #: app/core/auction_buttons.py:145
 msgid "Error: Bid amount must be greater or equal than the starting price."
-msgstr "Error: El importe de la puja debe de ser mayor o igual que el precio inicial."
+msgstr ""
+"Error: El importe de la puja debe de ser mayor o igual que el precio "
+"inicial."
 
 #: app/core/auction_buttons.py:155
 msgid "Error: Bid amount must be greater than the previous."
@@ -273,55 +276,103 @@ msgstr "✔ Mensaje enviado a <#%(channel_id)s>."
 msgid "❌ I don't have permission to send messages to that channel."
 msgstr "❌ No tengo permiso para enviar mensajes a ese canal."
 
-#: app/core/select_auction_type.py:39
+#: app/core/select_auction_type.py:44
 msgid "Choose an option..."
 msgstr "Escoge una opción..."
 
-#: app/core/select_auction_type.py:64
+#: app/core/select_auction_type.py:69
 msgid "Starting Price"
 msgstr "Precio Inicial"
 
-#: app/core/select_auction_type.py:65
+#: app/core/select_auction_type.py:70
 msgid "Enter the starting price"
 msgstr "Escribe el precio inicial"
 
-#: app/core/select_auction_type.py:70
+#: app/core/select_auction_type.py:75
 msgid "Minimum bidding increment"
 msgstr "Puja mínima"
 
-#: app/core/select_auction_type.py:71
+#: app/core/select_auction_type.py:76
 msgid "Enter the minimum bidding increment"
 msgstr "Escribe la puja mínima"
 
-#: app/core/select_auction_type.py:84
+#: app/core/select_auction_type.py:89
 msgid "Error: Minimum bidding increment must be equal or greater than 0."
 msgstr "Error: La puja mínima debe de ser igual o superior a 0."
 
-#: app/core/select_auction_type.py:98
+#: app/core/select_auction_type.py:103
 msgid "English parameters set. Proceed to enter generic auction info."
-msgstr "Parámetros de subasta Inglesa establecidos. Procede para establecer información genérica de la subasta."
+msgstr ""
+"Parámetros de subasta Inglesa establecidos. Procede para establecer "
+"información genérica de la subasta."
 
-#: app/core/select_auction_type.py:113
+#: app/core/select_auction_type.py:118
 msgid "Minimum Value"
 msgstr "Valor mínimo"
 
-#: app/core/select_auction_type.py:114
+#: app/core/select_auction_type.py:119
 msgid "Enter the minimum roll value"
 msgstr "Escribe el valor mínimo de la tirada"
 
-#: app/core/select_auction_type.py:119
+#: app/core/select_auction_type.py:124
 msgid "Maximum Value"
 msgstr "Valor máximo"
 
-#: app/core/select_auction_type.py:120
+#: app/core/select_auction_type.py:125
 msgid "Enter the maximum roll value"
 msgstr "Escribe el valor máximo de la tirada"
 
-#: app/core/select_auction_type.py:133
+#: app/core/select_auction_type.py:138
 msgid "Error: Minimum value must be less than maximum value."
 msgstr "Error: El valor mínimo debe de ser menor que el valor máximo."
 
-#: app/core/select_auction_type.py:147
+#: app/core/select_auction_type.py:152
 msgid "Roll parameters set. Proceed to enter generic auction info."
-msgstr "Parámetros de subasta Aleatoria establecidos. Procede para establecer información genérica de la subasta."
+msgstr ""
+"Parámetros de subasta Aleatoria establecidos. Procede para establecer "
+"información genérica de la subasta."
+
+#: app/core/types.py:60
+#, python-format
+msgid ""
+"Each person rolls a random number from `%(min_value)d` to "
+"`%(max_value)d`.\n"
+"The highest number wins.\n"
+"To break a tie, all winners reroll."
+msgstr ""
+"Cada persona lanza un número aleatorio entre `%(min_value)d` y "
+"`%(max_value)d`.\n"
+"El número más alto gana.\n"
+"Para desempatar, todos los ganadores lanzan otra vez."
+
+#: app/core/types.py:68
+msgid ""
+"Each person rolls a random number from `min_value` to `max_value`. The "
+"highest number wins.\n"
+"Numbers are integers. By default, there can be several winners. To break "
+"a tie, all winners reroll."
+msgstr ""
+"Cada persona lanza un número aleatorio entre `min_value` y `max_value`. "
+"El número más alto gana.\n"
+"Los números son enteros. Por defecto, puede haber varios ganadores. Para "
+"desempatar, todos los ganadores lanzan otra vez."
+
+#: app/core/types.py:91
+#, python-format
+msgid ""
+"Open ascending price auction.\n"
+"Minimum bidding increment: `%(min_bid_increment)d`\n"
+"Starting price: `%(starting_price)d`\n"
+msgstr ""
+"Subasta abierta de precio ascendente.\n"
+"Puja mínima: `%(min_bid_increment)d`\n"
+"Precio inicial: `%(starting_price)d`\n"
+
+#: app/core/types.py:102
+msgid ""
+"Open ascending price auction. A minimum bidding increment can be set. "
+"Highest bid wins.\n"
+msgstr ""
+"Subasta abierta de precio ascendente. Se puede establecer una puja "
+"mínima. La puja más alta gana.\n"
 
