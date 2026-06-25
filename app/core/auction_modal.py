@@ -15,9 +15,8 @@ from discord import (
 from discord.ext import commands
 import discord.utils
 
-from . import English
 from .auction_data import Auction
-from .types import Roll, AuctionTypes
+from .types import Roll, English, AuctionTypes
 from .auction_buttons import (
     BidButton,
     BreakTieButton,
