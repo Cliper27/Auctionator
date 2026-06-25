@@ -39,7 +39,7 @@ TOKEN: Final[str] = os.getenv("DISCORD_TOKEN", "")
 COMMAND_PREFIX: Final[str] = "/"
 
 intents: Intents = Intents.default()
-intents.message_content = True  # NOQA
+intents.message_content = False
 bot: commands.Bot = commands.Bot(command_prefix=COMMAND_PREFIX, intents=intents)
 language_choices = app_commands.choices(
     language=[
