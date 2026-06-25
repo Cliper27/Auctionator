@@ -1,7 +1,7 @@
 import logging
 
 from discord import Interaction, SelectOption, ButtonStyle, InteractionMessage
-from discord.ui import View, Select, Modal, TextInput, Button, button
+from discord.ui import View, Select, Modal, TextInput, Button
 
 from .types import AUCTION_TYPES
 from .auction_modal import AuctionModal
@@ -60,11 +60,12 @@ class SelectAuctionType(Select):
             await self.parent_view.message.delete()
 
 
-class EnglishParametersModal(Modal, title="English Auction Parameters"):
+class EnglishParametersModal(Modal):
     def __init__(self, parent_view: SelectAuctionTypeView):
-        super().__init__()
         self.parent_view = parent_view
         _ = get_translator(self.parent_view.auction_generic_params.language).gettext
+        super().__init__(title=_("English Auction Parameters"))
+
         self.starting_price = TextInput(
             label=_("Starting Price"),
             placeholder=_("Enter the starting price"),
@@ -108,11 +109,11 @@ class EnglishParametersModal(Modal, title="English Auction Parameters"):
         intermediate_button_view.message = message
 
 
-class RollParametersModal(Modal, title="Roll Auction Parameters"):
+class RollParametersModal(Modal):
     def __init__(self, parent_view: SelectAuctionTypeView):
-        super().__init__()
         self.parent_view = parent_view
         _ = get_translator(self.parent_view.auction_generic_params.language).gettext
+        super().__init__(title=_("Roll Auction Parameters"))
 
         self.min_value = TextInput(
             label=_("Minimum Value"),
@@ -167,8 +168,16 @@ class IntermediateButtonView(View):
         self.parent_view = parent_view
         self.message = message
 
-    @button(label="Continue", style=ButtonStyle.primary)
-    async def continue_button(self, interaction: Interaction, button_: Button):
+        _ = get_translator(self.parent_view.auction_generic_params.language).gettext
+
+        self.continue_button = Button["IntermediateButtonView"](
+            label=_("Continue"),
+            style=ButtonStyle.primary,
+        )
+        self.continue_button.callback = self.continue_callback
+        self.add_item(self.continue_button)
+
+    async def continue_callback(self, interaction: Interaction):
         _ = get_translator(self.parent_view.auction_generic_params.language).gettext
         if self.message is None:
             await interaction.response.send_message(

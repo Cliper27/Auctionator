@@ -29,7 +29,7 @@ from ..i18n import LANGUAGE, get_translator
 logger = logging.getLogger(__name__)
 
 
-class AuctionModal(ui.Modal, title="Create Auction"):
+class AuctionModal(ui.Modal):
     def __init__(
         self,
         name: str,
@@ -41,19 +41,19 @@ class AuctionModal(ui.Modal, title="Create Auction"):
         auction_params: Optional[dict] = None,
         image: Optional[Attachment] = None,
     ) -> None:
-        super().__init__()
+        self.language = language
+        _ = get_translator(self.language).gettext
+        super().__init__(title=_("Create Auction"))
+
         self.name = name
         self.bot = bot
         self.image = image
         self.author = author
-        self.language = language
         self.auction_type = auction_type
         self.auction_params = auction_params
         self.auction_data = None
         self.thumbnail_image = "gavel_icon.png"
         self.embed = None
-
-        _ = get_translator(self.language).gettext
 
         self.add_item(
             ui.TextInput(
@@ -135,6 +135,7 @@ class AuctionModal(ui.Modal, title="Create Auction"):
             au = Roll(
                 min_value=self.auction_params["min_value"],
                 max_value=self.auction_params["max_value"],
+                language=self.language,
             )
             self.embed.add_field(
                 name=f"{self.auction_type} ({au.min_value} - {au.max_value})",
@@ -145,6 +146,7 @@ class AuctionModal(ui.Modal, title="Create Auction"):
             au = English(
                 min_bid_increment=self.auction_params["min_bid_increment"],
                 starting_price=self.auction_params["starting_price"],
+                language=self.language,
             )
             self.embed.add_field(
                 name=f"{self.auction_type}", value=au.description, inline=False

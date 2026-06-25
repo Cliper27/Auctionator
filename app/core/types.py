@@ -57,9 +57,9 @@ class Roll:
     def description(self) -> str:
         _ = get_translator(self.language).gettext
         return _(
-            "Each person rolls a random number from `%(min_value)d` to `%(max_value)d`."
-            "\nThe highest number wins."
-            "\nTo break a tie, all winners reroll."
+            "Each person rolls a random number from `%(min_value)d` to `%(max_value)d`.\n"
+            "The highest number wins.\n"
+            "To break a tie, all winners reroll."
         ) % {"min_value": self.min_value, "max_value": self.max_value}
 
     @staticmethod
@@ -88,9 +88,9 @@ class English:
     def description(self) -> str:
         _ = get_translator(self.language).gettext
         return _(
-            "Open ascending price auction."
-            "\nMinimum bidding increment: `%(min_bid_increment)d`"
-            "\nStarting price: `%(starting_price)d`\n"
+            "Open ascending price auction.\n"
+            "Minimum bidding increment: `%(min_bid_increment)d`\n"
+            "Starting price: `%(starting_price)d`\n"
         ) % {
             "min_bid_increment": self.min_bid_increment,
             "starting_price": self.starting_price,

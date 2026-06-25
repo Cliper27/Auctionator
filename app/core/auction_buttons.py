@@ -3,7 +3,7 @@ import logging
 from datetime import datetime, timedelta
 
 from discord import ui, ButtonStyle, Interaction, Message, NotFound
-from discord.ui import View, Button, button, Modal, TextInput, TextDisplay
+from discord.ui import View, Button, Modal, TextInput, TextDisplay
 
 from .bid import Bid
 from .types import AuctionTypes, AuctionState
@@ -105,13 +105,14 @@ class BidButton(ui.Button):
             )
 
 
-class EnglishBidAmountModal(Modal, title="Bid amount"):
+class EnglishBidAmountModal(Modal):
     def __init__(self, auction_data, language: LANGUAGE = LANGUAGE.EN):
-        super().__init__()
         self.language = language
+        _ = get_translator(self.language).gettext
+        super().__init__(title=_("Bid amount"))
+
         self.auction_data = auction_data
         self.bid_amount = 0
-        _ = get_translator(self.language).gettext
         self.bid_amount_ti = TextInput(
             label=_("Bid amount"), placeholder=_("Enter bid amount"), required=True
         )
@@ -190,8 +191,16 @@ class SubmitAmountButtonView(View):
         self.message = message
         self.auction_data = auction_data
 
-    @button(label="Submit", style=ButtonStyle.success)
-    async def submit_button(self, interaction: Interaction, button_: Button):
+        _ = get_translator(self.language).gettext
+
+        self.submit_button = Button["SubmitAmountButtonView"](
+            label=_("Submit"),
+            style=ButtonStyle.success,
+        )
+        self.submit_button.callback = self.submit_callback
+        self.add_item(self.submit_button)
+
+    async def submit_callback(self, interaction: Interaction):
         _ = get_translator(self.language).gettext
         if self.prev_interaction.message is None:
             logger.error(
@@ -397,13 +406,28 @@ class ConfirmationView(View):
     def __init__(
         self, auction_data, message=None, language: LANGUAGE = LANGUAGE.EN
     ) -> None:
-        self.language = language
         super().__init__()
+        self.language = language
         self.message = message
         self.auction_data = auction_data
 
-    @button(label="Yes, delete the auction!", style=ButtonStyle.success)
-    async def yes_button(self, interaction: Interaction, button_: Button):
+        _ = get_translator(self.language).gettext
+
+        self.yes_button = Button["ConfirmationView"](
+            label=_("Yes, delete the auction!"),
+            style=ButtonStyle.success,
+        )
+        self.yes_button.callback = self.yes_callback
+        self.add_item(self.yes_button)
+
+        self.no_button = Button["ConfirmationView"](
+            label=_("No, not yet!"),
+            style=ButtonStyle.danger,
+        )
+        self.no_button.callback = self.no_callback
+        self.add_item(self.no_button)
+
+    async def yes_callback(self, interaction: Interaction):
         _ = get_translator(self.language).gettext
         message_id = self.auction_data["auction"]["message_id"]
         channel = interaction.channel
@@ -427,8 +451,7 @@ class ConfirmationView(View):
         except NotFound:
             logger.exception("Auction message not found!")
 
-    @button(label="No, not yet!", style=ButtonStyle.danger)
-    async def no_button(self, interaction: Interaction, button_: Button):
+    async def no_callback(self, interaction: Interaction):
         if self.message is not None:
             await self.message.delete()
 
@@ -519,13 +542,14 @@ class AuctionControlButton(ui.Button):
                 await interaction.message.edit(view=self.view)
 
 
-class AuctionDurationModal(Modal, title="Duration"):
+class AuctionDurationModal(Modal):
     def __init__(
         self, parent_view: View, auction_data: dict, language: LANGUAGE = LANGUAGE.EN
     ):
-        super().__init__()
         self.language = language
         _ = get_translator(self.language).gettext
+        super().__init__(title=_("Duration"))
+
         self.parent_view = parent_view
         self.auction_data = auction_data
         self.days = 0
@@ -607,8 +631,16 @@ class SubmitDurationButtonView(View):
         self.hours = hours
         self.minutes = minutes
 
-    @button(label="Submit", style=ButtonStyle.success)
-    async def submit_button(self, interaction: Interaction, button_: Button):
+        _ = get_translator(self.language).gettext
+
+        self.submit_button = Button["SubmitDurationButtonView"](
+            label=_("Submit"),
+            style=ButtonStyle.success,
+        )
+        self.submit_button.callback = self.submit_callback
+        self.add_item(self.submit_button)
+
+    async def submit_callback(self, interaction: Interaction):
         _ = get_translator(self.language).gettext
         if self.prev_interaction.message is None:
             logger.error(
