@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-06-25 10:27+0200\n"
+"POT-Creation-Date: 2026-06-25 10:30+0200\n"
 "PO-Revision-Date: 2026-06-24 18:17+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ko\n"
@@ -32,7 +32,7 @@ msgstr ""
 #: app/core/auction_buttons.py:366 app/core/auction_buttons.py:413
 #: app/core/auction_buttons.py:458 app/core/auction_buttons.py:466
 #: app/core/auction_buttons.py:493 app/core/auction_buttons.py:618
-#: app/core/auction_modal.py:102 app/core/auction_modal.py:116
+#: app/core/auction_modal.py:101 app/core/auction_modal.py:115
 #: app/core/select_auction_type.py:175 app/core/select_auction_type.py:189
 #: main.py:131
 msgid "Something went wrong..."
@@ -70,7 +70,7 @@ msgid "Community discord"
 msgstr ""
 
 #: main.py:179
-msgid "Donate :hearts:"
+msgid "Donations :hearts:"
 msgstr ""
 
 #: main.py:230
@@ -89,7 +89,7 @@ msgid ""
 msgstr ""
 
 #: app/core/auction_buttons.py:98 app/core/auction_buttons.py:220
-#: app/core/auction_buttons.py:337 app/core/auction_modal.py:158
+#: app/core/auction_buttons.py:337 app/core/auction_modal.py:157
 msgid "Bids"
 msgstr ""
 
@@ -207,56 +207,56 @@ msgstr ""
 msgid "Auction **%(auction_name)s** has started!"
 msgstr ""
 
-#: app/core/auction_modal.py:61
+#: app/core/auction_modal.py:60
 msgid "Auction URL (optional)"
 msgstr ""
 
-#: app/core/auction_modal.py:63
+#: app/core/auction_modal.py:62
 msgid "URL link"
 msgstr ""
 
-#: app/core/auction_modal.py:68
+#: app/core/auction_modal.py:67
 msgid "Description (optional)"
 msgstr ""
 
-#: app/core/auction_modal.py:71
+#: app/core/auction_modal.py:70
 msgid "Describe the item to be auctioned."
 msgstr ""
 
-#: app/core/auction_modal.py:77
+#: app/core/auction_modal.py:76
 msgid "Channel to publish the auction"
 msgstr ""
 
-#: app/core/auction_modal.py:78
+#: app/core/auction_modal.py:77
 msgid "e.g. general"
 msgstr ""
 
-#: app/core/auction_modal.py:92
+#: app/core/auction_modal.py:91
 msgid "❌ You must specify a valid channel."
 msgstr ""
 
-#: app/core/auction_modal.py:109
+#: app/core/auction_modal.py:108
 msgid "❌ Channel not found."
 msgstr ""
 
-#: app/core/auction_modal.py:126
+#: app/core/auction_modal.py:125
 msgid "*No description provided.*"
 msgstr ""
 
-#: app/core/auction_modal.py:156
+#: app/core/auction_modal.py:155
 msgid "URL"
 msgstr ""
 
-#: app/core/auction_modal.py:158
+#: app/core/auction_modal.py:157
 msgid "*No bids yet.*"
 msgstr ""
 
-#: app/core/auction_modal.py:200
+#: app/core/auction_modal.py:199
 #, python-format
 msgid "✔ Message sent to <#%(channel_id)s>."
 msgstr ""
 
-#: app/core/auction_modal.py:205
+#: app/core/auction_modal.py:204
 msgid "❌ I don't have permission to send messages to that channel."
 msgstr ""
 
@@ -363,5 +363,8 @@ msgstr ""
 #~ "Open ascending price auction. A minimum"
 #~ " bidding increment can be set.Highest "
 #~ "bid wins.\n"
+#~ msgstr ""
+
+#~ msgid "Donate :hearts:"
 #~ msgstr ""
 

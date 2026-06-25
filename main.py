@@ -176,7 +176,7 @@ async def help_(interaction: Interaction, language: Optional[LANGUAGE] = None) -
         name=_("Community discord"), value="https://discord.gg/U5eCmu79wD", inline=False
     )
     embed.add_field(
-        name=_("Donate :hearts:"), value="https://ko-fi.com/cliper27", inline=False
+        name=_("Donations :hearts:"), value="https://ko-fi.com/cliper27", inline=False
     )
     await interaction.response.send_message(embed=embed, ephemeral=True)
 
