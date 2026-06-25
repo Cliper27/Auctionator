@@ -10,7 +10,7 @@ _TRANSLATORS_CACHE: dict[str, gettext.NullTranslations] = {}
 class LANGUAGE(StrEnum):
     ES = "es"
     EN = "en"
-    KR = "kr"
+    KO = "ko"
 
 
 def get_translator(language: LANGUAGE) -> gettext.NullTranslations:

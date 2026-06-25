@@ -45,6 +45,7 @@ language_choices = app_commands.choices(
     language=[
         app_commands.Choice(name="English", value=LANGUAGE.EN.value),
         app_commands.Choice(name="Spanish", value=LANGUAGE.ES.value),
+        app_commands.Choice(name="Korean", value=LANGUAGE.KO.value),
     ]
 )
 
