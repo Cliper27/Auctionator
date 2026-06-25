@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-06-25 11:30+0200\n"
+"POT-Creation-Date: 2026-06-25 11:36+0200\n"
 "PO-Revision-Date: 2026-06-24 18:16+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -18,11 +18,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:108
+#: main.py:109
 msgid "Choose the type of auction:"
 msgstr "Escoge el tipo de subasta:"
 
-#: main.py:123
+#: main.py:124
 msgid "Something went wrong!"
 msgstr "¡Algo ha ido mal!"
 
@@ -34,19 +34,19 @@ msgstr "¡Algo ha ido mal!"
 #: app/core/auction_buttons.py:516 app/core/auction_buttons.py:650
 #: app/core/auction_modal.py:101 app/core/auction_modal.py:115
 #: app/core/select_auction_type.py:184 app/core/select_auction_type.py:198
-#: main.py:131
+#: main.py:132
 msgid "Something went wrong..."
 msgstr "Algo ha ido mal..."
 
-#: main.py:140
+#: main.py:141
 msgid "*There are no auctions at this moment.*"
 msgstr "*No hay subastas en este momento.*"
 
-#: main.py:151
+#: main.py:152
 msgid "Hello there!"
 msgstr "¡Hola!"
 
-#: main.py:154
+#: main.py:155
 msgid ""
 "I'm a bot that handles auctions. You can create an auction with the "
 "command ```/create_auction <auction_name> [image] [language]```. The "
@@ -65,23 +65,27 @@ msgstr ""
 " - un botón `Eliminar subasta`,\n"
 " - y, dependiendo del tipo de subasta, un botón `Desempatar`.\n"
 
-#: main.py:169
+#: main.py:168
+msgid "Commands"
+msgstr "Comandos"
+
+#: main.py:170
 msgid "Currently, the supported auction types are:\n"
 msgstr "Actualmente, los tipos de subasta permitidos son:\n"
 
-#: main.py:174
+#: main.py:175
 msgid "Auction types"
 msgstr "Tipos de subasta"
 
-#: main.py:176
+#: main.py:177
 msgid "Community discord"
 msgstr "Comunidad de discord"
 
-#: main.py:179
+#: main.py:180
 msgid "Donations :hearts:"
 msgstr "Donaciones :hearts:"
 
-#: main.py:230
+#: main.py:231
 #, python-format
 msgid "Your auction **%(msg_url)s** has ended!"
 msgstr "¡Tu subasta **%(msg_url)s** ha terminado!"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-06-25 11:30+0200\n"
+"POT-Creation-Date: 2026-06-25 11:36+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,11 +17,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: main.py:108
+#: main.py:109
 msgid "Choose the type of auction:"
 msgstr ""
 
-#: main.py:123
+#: main.py:124
 msgid "Something went wrong!"
 msgstr ""
 
@@ -33,19 +33,19 @@ msgstr ""
 #: app/core/auction_buttons.py:516 app/core/auction_buttons.py:650
 #: app/core/auction_modal.py:101 app/core/auction_modal.py:115
 #: app/core/select_auction_type.py:184 app/core/select_auction_type.py:198
-#: main.py:131
+#: main.py:132
 msgid "Something went wrong..."
 msgstr ""
 
-#: main.py:140
+#: main.py:141
 msgid "*There are no auctions at this moment.*"
 msgstr ""
 
-#: main.py:151
+#: main.py:152
 msgid "Hello there!"
 msgstr ""
 
-#: main.py:154
+#: main.py:155
 msgid ""
 "I'm a bot that handles auctions. You can create an auction with the "
 "command ```/create_auction <auction_name> [image] [language]```. The "
@@ -56,23 +56,27 @@ msgid ""
 " - and, depending on the type of auction, a `Break tie` button.\n"
 msgstr ""
 
-#: main.py:169
+#: main.py:168
+msgid "Commands"
+msgstr ""
+
+#: main.py:170
 msgid "Currently, the supported auction types are:\n"
 msgstr ""
 
-#: main.py:174
+#: main.py:175
 msgid "Auction types"
 msgstr ""
 
-#: main.py:176
+#: main.py:177
 msgid "Community discord"
 msgstr ""
 
-#: main.py:179
+#: main.py:180
 msgid "Donations :hearts:"
 msgstr ""
 
-#: main.py:230
+#: main.py:231
 #, python-format
 msgid "Your auction **%(msg_url)s** has ended!"
 msgstr ""

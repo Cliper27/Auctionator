@@ -165,7 +165,7 @@ async def help_(interaction: Interaction, language: Optional[LANGUAGE] = None) -
     for slash_cmd in bot.tree.walk_commands():
         if slash_cmd.name != "help":
             value += f" - `{slash_cmd.name}`: {slash_cmd.description}\n"
-    embed.add_field(name="Commands", value=value, inline=False)
+    embed.add_field(name=_("Commands"), value=value, inline=False)
 
     value = _("Currently, the supported auction types are:\n")
     for k, cls in AUCTION_TYPES.items():
