@@ -57,7 +57,7 @@ class BidButton(ui.Button):
         auction_type = auction_data["auction"]["type"]
         auction_id = auction_data["auction"]["id"]
         auction_params = auction_data[f"{auction_type}_params"]
-        bid_authors = set([b["author_id"] for b in auction_data["bids"]])
+        bid_authors = {b["author_id"] for b in auction_data["bids"]}
 
         if auction_type == AuctionTypes.ROLL.value:
             if interaction.user.id in bid_authors:
@@ -122,8 +122,10 @@ class EnglishBidAmountModal(Modal):
         _ = get_translator(self.language).gettext
         try:
             self.bid_amount = float(self.bid_amount_ti.value)
-        except ValueError as e:
-            logger.exception(e)
+        except ValueError:
+            logger.exception(
+                "User did not enter a valid number in EnglishBidAmountModal.on_submit"
+            )
             await interaction.response.send_message(
                 _("Error: Please enter a number."), ephemeral=True
             )
@@ -577,8 +579,10 @@ class AuctionDurationModal(Modal):
             self.minutes = (
                 int(self.minutes_input.value) if self.minutes_input.value else 0
             )
-        except ValueError as e:
-            logger.exception(e)
+        except ValueError:
+            logger.exception(
+                "User did not enter a valid number in AuctionDurationModal.on_submit"
+            )
             await interaction.response.send_message(
                 _("Error: Please enter only integers."), ephemeral=True
             )

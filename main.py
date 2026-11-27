@@ -54,10 +54,11 @@ def regenerate_buttons(auction: dict):
     language = LANGUAGE(auction["language"] or LANGUAGE.EN.value)
     auction_id = auction["id"]
     state = auction["state"]
-    if auction["ends_at"]:
-        if datetime.now() >= datetime.strptime(auction["ends_at"], "%Y-%m-%d %H:%M:%S"):
-            Database.close_auction(auction_id)
-            state = AuctionState.CLOSED.value
+    if auction["ends_at"] and (
+        datetime.now() >= datetime.strptime(auction["ends_at"], "%Y-%m-%d %H:%M:%S")
+    ):
+        Database.close_auction(auction_id)
+        state = AuctionState.CLOSED.value
 
     buttons_view = ui.View(timeout=None)
     buttons_view.add_item(
