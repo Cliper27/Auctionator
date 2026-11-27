@@ -1,6 +1,6 @@
 import polib
 
-from app.globals import locales_path
+from src.globals import locales_path
 
 
 def main():

@@ -1,8 +1,8 @@
 import argparse
 import sys
 
-from app.db.db_handler import Database
-from app.globals import db_path
+from src.db.db_handler import Database
+from src.globals import db_path
 
 
 def main() -> None:

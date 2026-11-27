@@ -1,6 +1,16 @@
 default:
     @just --list
 
+# Sync venv
+[group("code")]
+sync:
+    uv sync --dev
+
+# format and lint
+[group("code")]
+check:
+    uv run ruff format src/
+
 # Create the database
 [group("database")]
 create:

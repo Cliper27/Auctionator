@@ -17,7 +17,7 @@ from discord import (
 )
 from discord.ext import commands, tasks
 
-from app.core import (
+from src.core import (
     SelectAuctionTypeView,
     AUCTION_TYPES,
     BidButton,
@@ -28,9 +28,9 @@ from app.core import (
     AuctionTypes,
     AuctionState,
 )
-from app.db import Database
-from app.i18n import LANGUAGE, get_translator
-from app import __version__
+from src.db import Database
+from src.i18n import LANGUAGE, get_translator
+from src import __version__
 
 logger = logging.getLogger(__name__)
 
