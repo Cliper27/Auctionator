@@ -49,9 +49,9 @@ class AuctionModal(ui.Modal):
         self.author = author
         self.auction_type = auction_type
         self.auction_params = auction_params
-        self.auction_data = None
+        self.auction_data: Auction | None = None
         self.thumbnail_image = "gavel_icon.png"
-        self.embed = None
+        self.embed: Embed | None = None
 
         self.add_item(
             ui.TextInput(
@@ -80,9 +80,10 @@ class AuctionModal(ui.Modal):
 
     async def on_submit(self, interaction: Interaction) -> None:
         _ = get_translator(self.language).gettext
-        url = self.children[0].value or None  # pyright: ignore[reportAttributeAccessIssue]
-        description = self.children[1].value or None  # pyright: ignore[reportAttributeAccessIssue]
-        channel_name = self.children[2].value or None  # pyright: ignore[reportAttributeAccessIssue]
+        children = [child for child in self.children if isinstance(child, ui.TextInput)]
+        url = children[0].value or None
+        description = children[1].value or None
+        channel_name = children[2].value or None
 
         if not channel_name:
             await interaction.response.send_message(
@@ -129,7 +130,7 @@ class AuctionModal(ui.Modal):
         self.embed.set_thumbnail(url=f"attachment://{self.thumbnail_image}")
 
         if self.auction_type == AuctionTypes.ROLL.value:
-            au = Roll(
+            au: Roll | English = Roll(
                 min_value=self.auction_params["min_value"],
                 max_value=self.auction_params["max_value"],
                 language=self.language,

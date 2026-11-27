@@ -2,7 +2,7 @@ import logging
 import random
 from datetime import datetime, timedelta
 
-from discord import ButtonStyle, Interaction, Message, NotFound, ui
+from discord import ButtonStyle, Interaction, InteractionMessage, Message, NotFound, ui
 from discord.ui import Button, Modal, TextDisplay, TextInput, View
 
 from ..db import Database
@@ -112,8 +112,8 @@ class EnglishBidAmountModal(Modal):
         super().__init__(title=_("Bid amount"))
 
         self.auction_data = auction_data
-        self.bid_amount = 0
-        self.bid_amount_ti = TextInput(
+        self.bid_amount: float | int = 0
+        self.bid_amount_ti: TextInput = TextInput(
             label=_("Bid amount"), placeholder=_("Enter bid amount"), required=True
         )
         self.add_item(self.bid_amount_ti)
@@ -202,7 +202,7 @@ class SubmitAmountButtonView(View):
         self.submit_button.callback = self.submit_callback
         self.add_item(self.submit_button)
 
-    async def submit_callback(self, interaction: Interaction):
+    async def submit_callback(self, interaction: Interaction) -> None:
         _ = get_translator(self.language).gettext
         if self.prev_interaction.message is None:
             logger.error(
@@ -249,7 +249,7 @@ class BreakTieButton(ui.Button):
             custom_id=custom_id,
         )
 
-    async def callback(self, interaction: Interaction):
+    async def callback(self, interaction: Interaction) -> None:
         _ = get_translator(self.language).gettext
         if interaction.message is None:
             logger.error("interaction.message is None in BreakTieButton")
@@ -557,9 +557,15 @@ class AuctionDurationModal(Modal):
         self.days = 0
         self.hours = 0
         self.minutes = 0
-        self.days_input = TextInput(label=_("Days"), default="0", required=False)
-        self.hours_input = TextInput(label=_("Hours"), default="0", required=False)
-        self.minutes_input = TextInput(label=_("Minutes"), default="0", required=False)
+        self.days_input: TextInput = TextInput(
+            label=_("Days"), default="0", required=False
+        )
+        self.hours_input: TextInput = TextInput(
+            label=_("Hours"), default="0", required=False
+        )
+        self.minutes_input: TextInput = TextInput(
+            label=_("Minutes"), default="0", required=False
+        )
         self.add_item(
             TextDisplay(
                 _(
@@ -623,7 +629,7 @@ class SubmitDurationButtonView(View):
         hours: int,
         minutes: int,
         language: LANGUAGE = LANGUAGE.EN,
-        message=None,
+        message: InteractionMessage | None = None,
     ):
         super().__init__()
         self.language = language
@@ -673,8 +679,7 @@ class SubmitDurationButtonView(View):
                     "end_date": int(end_date.timestamp())
                 }
             else:
-                temp_ = value.split("\n")
-                temp_ = temp_[-1] if temp_[-1] else temp_[-2]
+                temp_ = ls[-1] if (ls := value.split("\n"))[-1] else ls[-2]
                 value = value.replace(
                     temp_,
                     _("\nAuction ends at :date: <t:%(end_date)d:f>")
@@ -684,22 +689,28 @@ class SubmitDurationButtonView(View):
                 -4, name=new_embed.fields[-4].name, value=value, inline=False
             )
 
-        bid_button = None
-        auction_control_button = None
+        bid_button: Button | None = None
+        auction_control_button: Button | None = None
         for child in self.parent_view.children:
-            if "bid_button" in child.custom_id:  # pyright: ignore[reportAttributeAccessIssue]
+            if not isinstance(child, Button):
+                continue
+            if (
+                custom_id := getattr(child, "custom_id", None)
+            ) and "bid_button" in custom_id:
                 bid_button = child
-            if "auction_control_button" in child.custom_id:  # pyright: ignore[reportAttributeAccessIssue]
+            if (
+                custom_id := getattr(child, "custom_id", None)
+            ) and "auction_control_button" in custom_id:
                 auction_control_button = child
 
             if bid_button and auction_control_button:
                 break
 
         if bid_button and auction_control_button:
-            if bid_button.disabled:  # pyright: ignore[reportAttributeAccessIssue]
-                bid_button.disabled = False  # pyright: ignore[reportAttributeAccessIssue]
-                bid_button.style = ButtonStyle.success  # pyright: ignore[reportAttributeAccessIssue]
-                auction_control_button.label = _("End Auction")  # pyright: ignore[reportAttributeAccessIssue]
+            if bid_button.disabled:
+                bid_button.disabled = False
+                bid_button.style = ButtonStyle.success
+                auction_control_button.label = _("End Auction")
                 Database.open_auction(auction_id)
                 await interaction.response.send_message(
                     _("Auction **%(auction_name)s** has started!")
@@ -707,9 +718,9 @@ class SubmitDurationButtonView(View):
                     ephemeral=False,
                 )
             else:
-                bid_button.disabled = True  # pyright: ignore[reportAttributeAccessIssue]
-                bid_button.style = ButtonStyle.danger  # pyright: ignore[reportAttributeAccessIssue]
-                auction_control_button.label = "Start Auction"  # pyright: ignore[reportAttributeAccessIssue]
+                bid_button.disabled = True
+                bid_button.style = ButtonStyle.danger
+                auction_control_button.label = _("Start Auction")
                 Database.close_auction(auction_id)
                 await interaction.response.send_message(
                     _("Auction **%(auction_name)s** has ended!")

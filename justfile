@@ -11,6 +11,7 @@ sync:
 check:
     uv run ruff check --fix
     uv run ruff format .
+    uv run mypy .
 
 # Create the database
 [group("database")]

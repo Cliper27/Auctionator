@@ -64,13 +64,13 @@ class EnglishParametersModal(Modal):
         _ = get_translator(self.parent_view.auction_generic_params.language).gettext
         super().__init__(title=_("English Auction Parameters"))
 
-        self.starting_price = TextInput(
+        self.starting_price: TextInput = TextInput(
             label=_("Starting Price"),
             placeholder=_("Enter the starting price"),
             default="0",
             required=True,
         )
-        self.min_bid_increment = TextInput(
+        self.min_bid_increment: TextInput = TextInput(
             label=_("Minimum bidding increment"),
             placeholder=_("Enter the minimum bidding increment"),
             default="0",
@@ -113,13 +113,13 @@ class RollParametersModal(Modal):
         _ = get_translator(self.parent_view.auction_generic_params.language).gettext
         super().__init__(title=_("Roll Auction Parameters"))
 
-        self.min_value = TextInput(
+        self.min_value: TextInput = TextInput(
             label=_("Minimum Value"),
             placeholder=_("Enter the minimum roll value"),
             default="1",
             required=True,
         )
-        self.max_value = TextInput(
+        self.max_value: TextInput = TextInput(
             label=_("Maximum Value"),
             placeholder=_("Enter the maximum roll value"),
             default="100",

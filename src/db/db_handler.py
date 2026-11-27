@@ -72,6 +72,7 @@ class Database:
             if cursor:
                 cursor.close()
             logger.exception("Error retrieving expired auctions")
+            return None
 
     @staticmethod
     def get_auctions_data_from_message_ids(message_ids) -> list | None:
@@ -92,6 +93,7 @@ class Database:
             if cursor:
                 cursor.close()
             logger.exception("Error retrieving auctions")
+            return None
 
     @staticmethod
     def get_all_messages() -> list | None:
@@ -108,6 +110,7 @@ class Database:
             if cursor:
                 cursor.close()
             logger.exception("Error retrieving messages")
+            return None
 
     @staticmethod
     def get_author_name(author_id: int) -> str | None:
@@ -127,6 +130,7 @@ class Database:
             if cursor:
                 cursor.close()
             logger.exception(f"Error retrieving author name from id {author_id}")
+            return None
 
     @staticmethod
     def get_auction_by_message_id(message_id: int) -> dict | None:
@@ -172,6 +176,7 @@ class Database:
             if cursor:
                 cursor.close()
             logger.exception(f"Error retrieving auction data from message {message_id}")
+            return None
 
     @staticmethod
     def get_auction_id_from_message_id(message_id: int) -> int | None:
@@ -194,6 +199,7 @@ class Database:
             logger.exception(
                 f"Error retrieving auction id from message id {message_id}"
             )
+            return None
 
     @staticmethod
     def get_auctions_in_server(server_id: int) -> list | None:
@@ -225,6 +231,7 @@ class Database:
             if cursor:
                 cursor.close()
             logger.exception(f"Error retrieving auctions from server {server_id}")
+            return None
 
     @staticmethod
     def delete_auction_by_message_id(message_id: int):
@@ -323,7 +330,7 @@ class Database:
 
         if auction.message is None:
             logger.error("auction.message is None in Database.insert_message")
-            return
+            return None
 
         try:
             cursor = Database.conn.cursor()

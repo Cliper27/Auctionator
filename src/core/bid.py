@@ -12,7 +12,7 @@ class Bid:
     amount: float
     auction_id: int
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self.timestamp: datetime = datetime.now()
         Database.insert_bid(
             self.author.id, self.author.name, self.amount, self.auction_id

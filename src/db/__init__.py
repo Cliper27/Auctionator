@@ -1,1 +1,3 @@
-from .db_handler import *
+from .db_handler import Database
+
+__all__ = ["Database"]

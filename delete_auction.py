@@ -1,5 +1,6 @@
 import argparse
 import sys
+from collections.abc import Callable
 
 from src.db.db_handler import Database
 from src.globals import db_path
@@ -19,7 +20,7 @@ def main() -> None:
             raise ValueError(
                 f"ID must be an integer, but '{args.message}' was provided."
             )
-        func = Database.delete_auction_by_message_id
+        func: Callable[[int], None] = Database.delete_auction_by_message_id
     elif args.auction:
         try:
             id_ = int(args.auction)
