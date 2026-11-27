@@ -1,8 +1,9 @@
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from typing import Any, Iterable, Final, Callable, TYPE_CHECKING
 from enum import StrEnum
+from typing import TYPE_CHECKING, Any
 
-from discord import User, Member, Attachment
+from discord import Attachment, Member, User
 from discord.ext.commands import Bot
 
 if TYPE_CHECKING:
@@ -109,7 +110,7 @@ class AuctionTypes(StrEnum):
     ENGLISH = "english"
 
 
-AUCTION_TYPES: Final[dict[AuctionTypes, type[English | Roll]]] = {
+AUCTION_TYPES: dict[AuctionTypes, type[English | Roll]] = {
     AuctionTypes.ROLL: Roll,
     AuctionTypes.ENGLISH: English,
 }

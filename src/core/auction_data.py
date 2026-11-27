@@ -1,14 +1,12 @@
-from dataclasses import dataclass
-from typing import Optional
 import logging
+from dataclasses import dataclass
 
-from discord import Message, Attachment, User, Member
+from discord import Attachment, Member, Message, User
 
-from .types import AUCTION_TYPES, AuctionTypes, AuctionState
-from .bid import Bid
 from ..db import Database
 from ..i18n import LANGUAGE
-
+from .bid import Bid
+from .types import AUCTION_TYPES, AuctionState, AuctionTypes
 
 logger = logging.getLogger(__name__)
 
@@ -21,9 +19,9 @@ class Auction:
     author: User | Member
     language: LANGUAGE = LANGUAGE.EN
     message_: Message | None = None
-    image: Optional[Attachment] = None
-    url: Optional[str] = None
-    description: Optional[str] = None
+    image: Attachment | None = None
+    url: str | None = None
+    description: str | None = None
 
     def __post_init__(self):
         self.state: AuctionState = AuctionState.CLOSED

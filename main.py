@@ -1,36 +1,36 @@
-import os
 import logging
-from logging.handlers import RotatingFileHandler
-from typing import Final, Optional
+import os
 from datetime import datetime
+from logging.handlers import RotatingFileHandler
+from typing import Final
 
-from dotenv import load_dotenv
 from discord import (
-    Intents,
-    Interaction,
     Attachment,
     Embed,
-    NotFound,
-    ui,
     Forbidden,
+    Intents,
+    Interaction,
+    NotFound,
     app_commands,
+    ui,
 )
 from discord.ext import commands, tasks
+from dotenv import load_dotenv
 
+from src import __version__
 from src.core import (
-    SelectAuctionTypeView,
     AUCTION_TYPES,
+    AuctionControlButton,
+    AuctionGenericParams,
+    AuctionState,
+    AuctionTypes,
     BidButton,
     BreakTieButton,
-    AuctionControlButton,
     DeleteButton,
-    AuctionGenericParams,
-    AuctionTypes,
-    AuctionState,
+    SelectAuctionTypeView,
 )
 from src.db import Database
 from src.i18n import LANGUAGE, get_translator
-from src import __version__
 
 logger = logging.getLogger(__name__)
 
@@ -92,8 +92,8 @@ async def create(
     interaction: Interaction,
     *,
     auction_name: str,
-    image: Optional[Attachment] = None,
-    language: Optional[LANGUAGE] = None,
+    image: Attachment | None = None,
+    language: LANGUAGE | None = None,
 ) -> None:
     lang = language or LANGUAGE.EN
     agp = AuctionGenericParams(
@@ -114,7 +114,7 @@ async def create(
 
 @bot.tree.command(name="list_auctions", description="List all currently open auctions.")
 @language_choices
-async def list_(interaction: Interaction, language: Optional[LANGUAGE] = None) -> None:
+async def list_(interaction: Interaction, language: LANGUAGE | None = None) -> None:
     lang = language or LANGUAGE.EN
     _ = get_translator(lang).gettext
 
@@ -144,7 +144,7 @@ async def list_(interaction: Interaction, language: Optional[LANGUAGE] = None) -
 
 @bot.tree.command(name="help", description="Lists all available commands")
 @language_choices
-async def help_(interaction: Interaction, language: Optional[LANGUAGE] = None) -> None:
+async def help_(interaction: Interaction, language: LANGUAGE | None = None) -> None:
     lang = language or LANGUAGE.EN
     _ = get_translator(lang).gettext
 

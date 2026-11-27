@@ -3,7 +3,6 @@ from enum import StrEnum
 
 from .globals import locales_path
 
-
 _TRANSLATORS_CACHE: dict[str, gettext.NullTranslations] = {}
 
 

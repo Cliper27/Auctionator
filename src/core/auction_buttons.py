@@ -1,14 +1,14 @@
-import random
 import logging
+import random
 from datetime import datetime, timedelta
 
-from discord import ui, ButtonStyle, Interaction, Message, NotFound
-from discord.ui import View, Button, Modal, TextInput, TextDisplay
+from discord import ButtonStyle, Interaction, Message, NotFound, ui
+from discord.ui import Button, Modal, TextDisplay, TextInput, View
 
-from .bid import Bid
-from .types import AuctionTypes, AuctionState
 from ..db import Database
 from ..i18n import LANGUAGE, get_translator
+from .bid import Bid
+from .types import AuctionState, AuctionTypes
 
 logger = logging.getLogger(__name__)
 
@@ -179,7 +179,7 @@ class SubmitAmountButtonView(View):
     def __init__(
         self,
         prev_interaction: Interaction,
-        bid_amount: float | int,
+        bid_amount: float,
         auction_data: dict,
         language: LANGUAGE = LANGUAGE.EN,
         message: Message | None = None,

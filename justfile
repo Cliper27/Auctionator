@@ -9,7 +9,8 @@ sync:
 # format and lint
 [group("code")]
 check:
-    uv run ruff format src/
+    uv run ruff check --fix
+    uv run ruff format .
 
 # Create the database
 [group("database")]

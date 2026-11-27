@@ -1,13 +1,12 @@
-import sqlite3
 import logging
+import sqlite3
 from datetime import datetime
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ..core.auction_data import Auction
 
-from ..core.types import AuctionTypes, AuctionState
-
+from ..core.types import AuctionState, AuctionTypes
 
 logger = logging.getLogger(__name__)
 
@@ -322,7 +321,7 @@ class Database:
         return auction_id
 
     @staticmethod
-    def insert_message(auction: "Auction") -> int | None:
+    def insert_message(auction: Auction) -> int | None:
         message_id = None
         cursor = None
 
@@ -352,7 +351,7 @@ class Database:
         return message_id
 
     @staticmethod
-    def insert_auction(auction: "Auction") -> int | None:
+    def insert_auction(auction: Auction) -> int | None:
         auction_id = None
         cursor = None
         try:
@@ -380,7 +379,7 @@ class Database:
     def insert_bid(
         author_id: int,
         author_name: str,
-        amount: int | float,
+        amount: float,
         auction_id: int,
         tie_breaker: int = 0,
     ) -> int | None:
@@ -440,7 +439,7 @@ class Database:
     def _insert_into_bid(
         cursor: sqlite3.Cursor,
         author_id: int,
-        amount: float | int,
+        amount: float,
         auction_id: int,
         tie_breaker: int = 0,
     ) -> dict:
@@ -458,7 +457,7 @@ class Database:
         return bid_values
 
     @staticmethod
-    def _insert_into_message(cursor: sqlite3.Cursor, auction: "Auction") -> dict:
+    def _insert_into_message(cursor: sqlite3.Cursor, auction: Auction) -> dict:
         if auction.message is None:
             logger.error("auction.message is None in Database._insert_into_message")
             return {}
@@ -483,7 +482,7 @@ class Database:
         return message_values
 
     @staticmethod
-    def _insert_into_auction(cursor: sqlite3.Cursor, auction: "Auction") -> dict:
+    def _insert_into_auction(cursor: sqlite3.Cursor, auction: Auction) -> dict:
         auction_values = {
             "message_id": auction.message.id if auction.message else None,
             "name": auction.name,
@@ -504,7 +503,7 @@ class Database:
 
     @staticmethod
     def _insert_into_params(
-        cursor: sqlite3.Cursor, auction_id: int | None, auction: "Auction"
+        cursor: sqlite3.Cursor, auction_id: int | None, auction: Auction
     ) -> dict:
         param_values = {}
         if auction.auction_type_name == AuctionTypes.ENGLISH.value:

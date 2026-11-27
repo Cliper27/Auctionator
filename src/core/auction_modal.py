@@ -1,30 +1,28 @@
-from typing import Optional
 import logging
 
+import discord.utils
 from discord import (
-    Interaction,
-    ui,
-    Embed,
-    TextStyle,
     Attachment,
+    Embed,
     File,
-    TextChannel,
-    User,
+    Interaction,
     Member,
+    TextChannel,
+    TextStyle,
+    User,
+    ui,
 )
 from discord.ext import commands
-import discord.utils
 
-from .auction_data import Auction
-from .types import Roll, English, AuctionTypes
+from ..i18n import LANGUAGE, get_translator
 from .auction_buttons import (
+    AuctionControlButton,
     BidButton,
     BreakTieButton,
-    AuctionControlButton,
     DeleteButton,
 )
-from ..i18n import LANGUAGE, get_translator
-
+from .auction_data import Auction
+from .types import AuctionTypes, English, Roll
 
 logger = logging.getLogger(__name__)
 
@@ -38,8 +36,8 @@ class AuctionModal(ui.Modal):
         auction_type: str,
         channel: TextChannel,
         language: LANGUAGE = LANGUAGE.EN,
-        auction_params: Optional[dict] = None,
-        image: Optional[Attachment] = None,
+        auction_params: dict | None = None,
+        image: Attachment | None = None,
     ) -> None:
         self.language = language
         _ = get_translator(self.language).gettext
@@ -92,8 +90,7 @@ class AuctionModal(ui.Modal):
             )
             return
 
-        if channel_name.startswith("#"):
-            channel_name = channel_name[1:]
+        channel_name = channel_name.removeprefix("#")
 
         if interaction.guild is None:
             logger.error("interaction.guild is None in AuctionModal")

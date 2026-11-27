@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from discord import User, Member
+from discord import Member, User
 
 from ..db import Database
 
@@ -9,7 +9,7 @@ from ..db import Database
 @dataclass
 class Bid:
     author: User | Member
-    amount: float | int
+    amount: float
     auction_id: int
 
     def __post_init__(self):
