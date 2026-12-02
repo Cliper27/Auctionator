@@ -7,9 +7,9 @@ from discord.ui import Button, Modal, TextDisplay, TextInput, View
 
 from ..db import Database
 from ..i18n import LANGUAGE, get_translator
+from .auction_types import AuctionTypes
 from .bid import Bid
 from .generic_type import AuctionState
-from .types import AuctionTypes
 
 logger = logging.getLogger(__name__)
 

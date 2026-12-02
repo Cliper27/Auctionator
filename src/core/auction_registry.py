@@ -7,38 +7,11 @@ those capabilities can be added to the plugin contract incrementally.
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from dataclasses import dataclass
-from typing import Any
-
-from discord import Interaction
-from discord.ui import Modal, View
-
-
-@dataclass(slots=True)
-class AuctionTypePlugin[TView: View, TEmbedTitleParams]:
-    """Description and construction hooks for one auction type."""
-
-    id: str
-    parameters_class: type[Any]
-    generic_description: Callable[[Callable[[str], str]], str]
-    configuration_modal_factory: Callable[[TView], Modal]
-    supports_tie_breaking: bool = False
-    embed_title_factory: Callable[[TEmbedTitleParams], str] | None = None
-
-    def create_parameters(self, **kwargs: Any) -> Any:
-        return self.parameters_class(**kwargs)
-
-    def get_embed_title(self, parameters: TEmbedTitleParams) -> str:
-        if self.embed_title_factory is not None:
-            return self.embed_title_factory(parameters)
-        return self.id
-
-    def create_configuration_modal(self, parent_view: TView) -> Modal:
-        return self.configuration_modal_factory(parent_view)
-
-    async def handle_bid(self, interaction: Interaction, auction_data: dict) -> None:
-        raise NotImplementedError
+from .auction_types import (
+    AuctionType,
+    EnglishAuctionType,
+    RollAuctionType,
+)
 
 
 def _normalize_plugin_id(plugin_id: str) -> str:
@@ -49,24 +22,25 @@ class AuctionTypeRegistry:
     """Small explicit registry; duplicate IDs are rejected at startup."""
 
     def __init__(self) -> None:
-        self._plugins: dict[str, AuctionTypePlugin[Any, Any]] = {}
+        self._plugins: dict[str, AuctionType] = {}
 
-    def register(self, plugin: AuctionTypePlugin[Any, Any]) -> None:
+    def register(self, plugin: AuctionType) -> None:
         key = _normalize_plugin_id(plugin.id)
         if not key:
             raise ValueError("Auction type IDs cannot be empty.")
+        if key != plugin.id:
+            raise ValueError(f"Auction type ID must be normalized: '{plugin.id}'")
         if key in self._plugins:
             raise ValueError(f"Auction type '{key}' is already registered.")
-        plugin.id = key
-        self._plugins[key] = plugin
+        self._plugins[plugin.id] = plugin
 
-    def get(self, plugin_id: str) -> AuctionTypePlugin[Any, Any]:
+    def get(self, plugin_id: str) -> AuctionType:
         try:
             return self._plugins[_normalize_plugin_id(plugin_id)]
         except KeyError as e:
             raise ValueError(f"Unknown auction type: {plugin_id}") from e
 
-    def all(self) -> tuple[AuctionTypePlugin[Any, Any], ...]:
+    def all(self) -> tuple[AuctionType, ...]:
         return tuple(self._plugins.values())
 
     def __contains__(self, plugin_id: object) -> bool:
@@ -77,3 +51,5 @@ class AuctionTypeRegistry:
 
 
 auction_type_registry = AuctionTypeRegistry()
+auction_type_registry.register(RollAuctionType())
+auction_type_registry.register(EnglishAuctionType())

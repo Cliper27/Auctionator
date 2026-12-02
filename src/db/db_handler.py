@@ -6,7 +6,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.auction_data import Auction
 
-from ..core.types import AuctionState, AuctionTypes
+from ..core.auction_types import AuctionTypes
+from ..core.generic_type import AuctionState
 
 logger = logging.getLogger(__name__)
 
