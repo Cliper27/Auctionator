@@ -5,7 +5,8 @@ from discord.ui import Button, Modal, Select, TextInput, View
 
 from ..i18n import get_translator
 from .auction_modal import AuctionModal
-from .types import AUCTION_TYPES, AuctionGenericParams, AuctionTypes
+from .auction_registry import auction_type_registry
+from .generic_type import AuctionGenericParams
 
 logger = logging.getLogger(__name__)
 
@@ -29,15 +30,10 @@ class SelectAuctionType(Select):
         self.parent_view = parent_view
         _ = get_translator(self.parent_view.auction_generic_params.language).gettext
 
-        options = [
-            SelectOption(
-                label=k.value,
-                description=cls.generic_description(_)[
-                    : cls.generic_description(_).index("\n")
-                ],
-            )
-            for k, cls in AUCTION_TYPES.items()
-        ]
+        options = []
+        for plugin in auction_type_registry.all():
+            description = plugin.generic_description(_).split("\n", 1)[0]
+            options.append(SelectOption(label=plugin.id, description=description[:100]))
         super().__init__(
             placeholder=_("Choose an option..."),
             options=options,
@@ -47,12 +43,10 @@ class SelectAuctionType(Select):
 
     async def callback(self, interaction: Interaction):
         self.parent_view.selected_auction_type = self.values[0].lower()
-        if self.values[0].lower() == AuctionTypes.ROLL.value:
-            await interaction.response.send_modal(RollParametersModal(self.parent_view))
-        elif self.values[0].lower() == AuctionTypes.ENGLISH.value:
-            await interaction.response.send_modal(
-                EnglishParametersModal(self.parent_view)
-            )
+        plugin = auction_type_registry.get(self.parent_view.selected_auction_type)
+        await interaction.response.send_modal(
+            plugin.create_configuration_modal(self.parent_view)
+        )
 
         if self.parent_view.message is not None:
             await self.parent_view.message.delete()

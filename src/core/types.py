@@ -1,48 +1,9 @@
-from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from collections.abc import Callable
 from enum import StrEnum
-from typing import TYPE_CHECKING, Any
-
-from discord import Attachment, Member, User
-from discord.ext.commands import Bot
-
-if TYPE_CHECKING:
-    from discord.abc import MessageableChannel
 
 from ..i18n import LANGUAGE, get_translator
-
-
-@dataclass
-class AuctionGenericParams:
-    name: str
-    bot: Bot
-    author: User | Member
-    language: LANGUAGE
-    image: Attachment | None = None
-    auction_type: str | None = None
-    auction_params: dict | None = None
-    channel: MessageableChannel | None = None
-
-    def to_dict(
-        self, assert_keys_not_none: Iterable[str] | None = None
-    ) -> dict[str, Any]:
-        result: dict[str, Any] = {
-            "name": self.name,
-            "bot": self.bot,
-            "author": self.author,
-            "image": self.image,
-            "language": self.language,
-            "auction_type": self.auction_type,
-            "auction_params": self.auction_params,
-            "channel": self.channel,
-        }
-
-        if assert_keys_not_none:
-            for k, v in result.items():
-                if k in assert_keys_not_none and v is None:
-                    raise KeyError(k)
-
-        return result
+from .auction_registry import AuctionTypePlugin, auction_type_registry
+from .select_auction_type import EnglishParametersModal, RollParametersModal
 
 
 class Roll:
@@ -110,9 +71,33 @@ class AuctionTypes(StrEnum):
     ENGLISH = "english"
 
 
+auction_type_registry.register(
+    AuctionTypePlugin(
+        id=AuctionTypes.ROLL.value,
+        parameters_class=Roll,
+        generic_description=Roll.generic_description,
+        supports_tie_breaking=True,
+        configuration_modal_factory=RollParametersModal,
+        embed_title_factory=lambda params: (
+            f"{AuctionTypes.ROLL.value} ({params.min_value} - {params.max_value})"
+        ),
+    )
+)
+auction_type_registry.register(
+    AuctionTypePlugin(
+        id=AuctionTypes.ENGLISH.value,
+        parameters_class=English,
+        generic_description=English.generic_description,
+        configuration_modal_factory=EnglishParametersModal,
+    )
+)
+
+
+# Backwards-compatible mapping for any external code importing AUCTION_TYPES.
+# New application code should use auction_type_registry.
 AUCTION_TYPES: dict[AuctionTypes, type[English | Roll]] = {
-    AuctionTypes.ROLL: Roll,
-    AuctionTypes.ENGLISH: English,
+    AuctionTypes(plugin.id): plugin.parameters_class
+    for plugin in auction_type_registry.all()
 }
 
 

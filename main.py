@@ -19,16 +19,15 @@ from dotenv import load_dotenv
 
 from src import __version__
 from src.core import (
-    AUCTION_TYPES,
     AuctionControlButton,
     AuctionGenericParams,
     AuctionState,
-    AuctionTypes,
     BidButton,
     BreakTieButton,
     DeleteButton,
     SelectAuctionTypeView,
 )
+from src.core.auction_registry import auction_type_registry
 from src.db import Database
 from src.i18n import LANGUAGE, get_translator
 
@@ -68,7 +67,8 @@ def regenerate_buttons(auction: dict):
             language=language,
         )
     )
-    if auction["type"] == AuctionTypes.ROLL.value:
+    plugin = auction_type_registry.get(auction["type"])
+    if plugin.supports_tie_breaking:
         buttons_view.add_item(
             BreakTieButton(
                 custom_id=f"break_tie_button:{auction_id}", language=language
@@ -169,10 +169,9 @@ async def help_(interaction: Interaction, language: LANGUAGE | None = None) -> N
     embed.add_field(name=_("Commands"), value=value, inline=False)
 
     value = _("Currently, the supported auction types are:\n")
-    for k, cls in AUCTION_TYPES.items():
-        gd = cls.generic_description(_)
-        gd = gd[: gd.index("\n")]
-        value += f" - **{k.value}**: {gd}\n"
+    for plugin in auction_type_registry.all():
+        gd = plugin.generic_description(_).split("\n", 1)[0]
+        value += f" - **{plugin.id}**: {gd}\n"
     embed.add_field(name=_("Auction types"), value=value, inline=False)
     embed.add_field(
         name=_("Community discord"), value="https://discord.gg/U5eCmu79wD", inline=False

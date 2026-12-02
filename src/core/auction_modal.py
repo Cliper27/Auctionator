@@ -22,7 +22,7 @@ from .auction_buttons import (
     DeleteButton,
 )
 from .auction_data import Auction
-from .types import AuctionTypes, English, Roll
+from .auction_registry import auction_type_registry
 
 logger = logging.getLogger(__name__)
 
@@ -129,26 +129,15 @@ class AuctionModal(ui.Modal):
         )
         self.embed.set_thumbnail(url=f"attachment://{self.thumbnail_image}")
 
-        if self.auction_type == AuctionTypes.ROLL.value:
-            au: Roll | English = Roll(
-                min_value=self.auction_params["min_value"],
-                max_value=self.auction_params["max_value"],
-                language=self.language,
-            )
-            self.embed.add_field(
-                name=f"{self.auction_type} ({au.min_value} - {au.max_value})",
-                value=au.description,
-                inline=False,
-            )
-        elif self.auction_type == AuctionTypes.ENGLISH.value:
-            au = English(
-                min_bid_increment=self.auction_params["min_bid_increment"],
-                starting_price=self.auction_params["starting_price"],
-                language=self.language,
-            )
-            self.embed.add_field(
-                name=f"{self.auction_type}", value=au.description, inline=False
-            )
+        plugin = auction_type_registry.get(self.auction_type)
+        type_parameters = plugin.create_parameters(
+            **self.auction_params, language=self.language
+        )
+        self.embed.add_field(
+            name=plugin.get_embed_title(type_parameters),
+            value=type_parameters.description,
+            inline=False,
+        )
         if self.image:
             self.embed.set_image(url=self.image.url)
         if url:
@@ -174,7 +163,7 @@ class AuctionModal(ui.Modal):
         buttons_view.add_item(
             BidButton(custom_id=f"bid_button:{auction_id}", language=self.language)
         )
-        if self.auction_type == AuctionTypes.ROLL.value:
+        if plugin.supports_tie_breaking:
             buttons_view.add_item(
                 BreakTieButton(
                     custom_id=f"break_tie_button:{auction_id}", language=self.language

@@ -5,8 +5,9 @@ from discord import Attachment, Member, Message, User
 
 from ..db import Database
 from ..i18n import LANGUAGE
+from .auction_registry import auction_type_registry
 from .bid import Bid
-from .types import AUCTION_TYPES, AuctionState, AuctionTypes
+from .types import AuctionState
 
 logger = logging.getLogger(__name__)
 
@@ -26,12 +27,8 @@ class Auction:
     def __post_init__(self):
         self.state: AuctionState = AuctionState.CLOSED
         self.bids: list[Bid] = []
-        if self.auction_type_name not in AuctionTypes:
-            raise NotImplementedError(
-                f"Auction type {self.auction_type_name} not implemented."
-            )
-
-        self.auction = AUCTION_TYPES[AuctionTypes(self.auction_type_name)](
+        plugin = auction_type_registry.get(self.auction_type_name)
+        self.auction = plugin.create_parameters(
             **self.auction_params, language=self.language
         )
 
