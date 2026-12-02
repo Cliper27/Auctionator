@@ -1,12 +1,66 @@
 import logging
+from typing import TYPE_CHECKING
 
 from discord import ButtonStyle, Interaction, Message
 from discord.ui import Button, Modal, TextInput, View
 
 from ....i18n import LANGUAGE, get_translator
 from ...bid import Bid
+from ..selection import IntermediateButtonView
+
+if TYPE_CHECKING:
+    from ...select_auction_type import SelectAuctionTypeView
 
 logger = logging.getLogger(__name__)
+
+
+class EnglishParametersModal(Modal):
+    def __init__(self, parent_view: SelectAuctionTypeView):
+        self.parent_view = parent_view
+        _ = get_translator(self.parent_view.auction_generic_params.language).gettext
+        super().__init__(title=_("English Auction Parameters"))
+
+        self.starting_price: TextInput = TextInput(
+            label=_("Starting Price"),
+            placeholder=_("Enter the starting price"),
+            default="0",
+            required=True,
+        )
+        self.min_bid_increment: TextInput = TextInput(
+            label=_("Minimum bidding increment"),
+            placeholder=_("Enter the minimum bidding increment"),
+            default="0",
+            required=True,
+        )
+        self.add_item(self.starting_price)
+        self.add_item(self.min_bid_increment)
+
+    async def on_submit(self, interaction: Interaction):
+        _ = get_translator(self.parent_view.auction_generic_params.language).gettext
+        min_bid_increment = float(self.min_bid_increment.value)
+        starting_price = float(self.starting_price.value)
+        if min_bid_increment < 0:
+            await interaction.response.send_message(
+                _("Error: Minimum bidding increment must be equal or greater than 0."),
+                ephemeral=True,
+            )
+            return
+        self.parent_view.auction_generic_params.auction_type = (
+            self.parent_view.selected_auction_type
+        )
+        self.parent_view.auction_generic_params.auction_params = {
+            "min_bid_increment": min_bid_increment,
+            "starting_price": starting_price,
+        }
+
+        intermediate_button_view = IntermediateButtonView(self.parent_view)
+        await interaction.response.send_message(
+            _("English parameters set. Proceed to enter generic auction info."),
+            view=intermediate_button_view,
+            ephemeral=True,
+        )
+        message = await interaction.original_response()
+        intermediate_button_view.message = message
 
 
 class EnglishBidAmountModal(Modal):

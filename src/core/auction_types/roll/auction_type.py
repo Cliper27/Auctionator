@@ -2,7 +2,7 @@ import logging
 import random
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from discord import Interaction
 from discord.ui import Modal
@@ -10,8 +10,11 @@ from discord.ui import Modal
 from ....db import Database
 from ....i18n import LANGUAGE, get_language_from_auction_data_dict, get_translator
 from ...bid import Bid
-from ...select_auction_type import RollParametersModal, SelectAuctionTypeView
 from ..common import AuctionTypes
+from .modals import RollParametersModal
+
+if TYPE_CHECKING:
+    from ...select_auction_type import SelectAuctionTypeView
 
 logger = logging.getLogger(__name__)
 

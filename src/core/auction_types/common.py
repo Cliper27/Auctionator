@@ -1,12 +1,14 @@
 from collections.abc import Callable
 from enum import StrEnum
-from typing import Any, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 from discord import Interaction
 from discord.ui import Modal
 
 from ...i18n import LANGUAGE
-from ..select_auction_type import SelectAuctionTypeView
+
+if TYPE_CHECKING:
+    from ..select_auction_type import SelectAuctionTypeView
 
 
 class AuctionTypes(StrEnum):

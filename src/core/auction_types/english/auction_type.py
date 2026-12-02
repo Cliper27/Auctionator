@@ -1,14 +1,16 @@
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from discord import Interaction
 from discord.ui import Modal
 
 from ....i18n import LANGUAGE, get_language_from_auction_data_dict, get_translator
-from ...select_auction_type import EnglishParametersModal, SelectAuctionTypeView
 from ..common import AuctionTypes
-from .modals import EnglishBidAmountModal
+from .modals import EnglishBidAmountModal, EnglishParametersModal
+
+if TYPE_CHECKING:
+    from ...select_auction_type import SelectAuctionTypeView
 
 
 class Defaults:
