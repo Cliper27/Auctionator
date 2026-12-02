@@ -87,9 +87,7 @@ class BreakTieButton(ui.Button):
 
         auction_type = auction_data["auction"]["type"]
         plugin = auction_type_registry.get(auction_type)
-        if not plugin.supports_tie_breaking or not isinstance(
-            plugin, TieBreakableAuctionType
-        ):
+        if not isinstance(plugin, TieBreakableAuctionType):
             logger.error(f"plugin '{auction_type}' does not support tie breaking")
             await interaction.response.send_message(
                 _("Something went wrong..."), ephemeral=True

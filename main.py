@@ -26,6 +26,7 @@ from src.core import (
     BreakTieButton,
     DeleteButton,
     SelectAuctionTypeView,
+    TieBreakableAuctionType,
     auction_type_registry,
 )
 from src.db import Database
@@ -68,7 +69,7 @@ def regenerate_buttons(auction: dict):
         )
     )
     plugin = auction_type_registry.get(auction["type"])
-    if plugin.supports_tie_breaking:
+    if isinstance(plugin, TieBreakableAuctionType):
         buttons_view.add_item(
             BreakTieButton(
                 custom_id=f"break_tie_button:{auction_id}", language=language

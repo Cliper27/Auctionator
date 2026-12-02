@@ -52,7 +52,6 @@ class Roll:
 @dataclass(slots=True)
 class RollAuctionType:
     id: str = field(default=AuctionTypes.ROLL.value, init=False)
-    supports_tie_breaking: bool = field(default=True, init=False)
 
     @staticmethod
     def generic_description(_: Callable[[str], str]) -> str:

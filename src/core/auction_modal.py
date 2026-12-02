@@ -23,6 +23,7 @@ from .auction_buttons import (
 )
 from .auction_data import Auction
 from .auction_registry import auction_type_registry
+from .auction_types import TieBreakableAuctionType
 
 logger = logging.getLogger(__name__)
 
@@ -163,7 +164,7 @@ class AuctionModal(ui.Modal):
         buttons_view.add_item(
             BidButton(custom_id=f"bid_button:{auction_id}", language=self.language)
         )
-        if plugin.supports_tie_breaking:
+        if isinstance(plugin, TieBreakableAuctionType):
             buttons_view.add_item(
                 BreakTieButton(
                     custom_id=f"break_tie_button:{auction_id}", language=self.language

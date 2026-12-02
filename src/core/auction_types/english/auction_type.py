@@ -45,7 +45,6 @@ class English:
 @dataclass(slots=True)
 class EnglishAuctionType:
     id: str = field(default=AuctionTypes.ENGLISH.value, init=False)
-    supports_tie_breaking: bool = field(default=False, init=False)
 
     @staticmethod
     def generic_description(_: Callable[[str], str]) -> str:

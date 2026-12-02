@@ -11,7 +11,6 @@ from .auction_types import (
     AuctionType,
     EnglishAuctionType,
     RollAuctionType,
-    TieBreakableAuctionType,
 )
 
 
@@ -23,9 +22,9 @@ class AuctionTypeRegistry:
     """Small explicit registry; duplicate IDs are rejected at startup."""
 
     def __init__(self) -> None:
-        self._plugins: dict[str, AuctionType | TieBreakableAuctionType] = {}
+        self._plugins: dict[str, AuctionType] = {}
 
-    def register(self, plugin: AuctionType | TieBreakableAuctionType) -> None:
+    def register(self, plugin: AuctionType) -> None:
         key = _normalize_plugin_id(plugin.id)
         if not key:
             raise ValueError("Auction type IDs cannot be empty.")
@@ -35,13 +34,13 @@ class AuctionTypeRegistry:
             raise ValueError(f"Auction type '{key}' is already registered.")
         self._plugins[plugin.id] = plugin
 
-    def get(self, plugin_id: str) -> AuctionType | TieBreakableAuctionType:
+    def get(self, plugin_id: str) -> AuctionType:
         try:
             return self._plugins[_normalize_plugin_id(plugin_id)]
         except KeyError as e:
             raise ValueError(f"Unknown auction type: {plugin_id}") from e
 
-    def all(self) -> tuple[AuctionType | TieBreakableAuctionType, ...]:
+    def all(self) -> tuple[AuctionType, ...]:
         return tuple(self._plugins.values())
 
     def __contains__(self, plugin_id: object) -> bool:

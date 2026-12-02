@@ -25,7 +25,6 @@ class AuctionParams(Protocol):
 @runtime_checkable
 class AuctionType(Protocol):
     id: str
-    supports_tie_breaking: bool
 
     @staticmethod
     def generic_description(_: Callable[[str], str]) -> str: ...
