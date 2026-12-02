@@ -7,7 +7,7 @@ from ..db import Database
 from ..i18n import LANGUAGE
 from .auction_registry import auction_type_registry
 from .bid import Bid
-from .types import AuctionState
+from .generic_type import AuctionState
 
 logger = logging.getLogger(__name__)
 

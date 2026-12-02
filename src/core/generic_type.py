@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 from collections.abc import Iterable
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
 from discord import Attachment, Member, User
@@ -42,3 +45,8 @@ class AuctionGenericParams:
                     raise KeyError(k)
 
         return result
+
+
+class AuctionState(StrEnum):
+    OPEN = "open"
+    CLOSED = "closed"

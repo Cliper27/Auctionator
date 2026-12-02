@@ -99,8 +99,3 @@ AUCTION_TYPES: dict[AuctionTypes, type[English | Roll]] = {
     AuctionTypes(plugin.id): plugin.parameters_class
     for plugin in auction_type_registry.all()
 }
-
-
-class AuctionState(StrEnum):
-    OPEN = "open"
-    CLOSED = "closed"
