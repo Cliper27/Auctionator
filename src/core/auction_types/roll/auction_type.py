@@ -48,6 +48,13 @@ class Roll:
             "To break a tie, all winners reroll."
         ) % {"min_value": self.min_value, "max_value": self.max_value}
 
+    def to_dict(self) -> dict:
+        return {
+            "auction_id": self.auction_id,
+            "min_value": self.min_value,
+            "max_value": self.max_value,
+        }
+
 
 @dataclass(slots=True)
 class RollAuctionType:

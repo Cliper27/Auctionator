@@ -41,6 +41,13 @@ class English:
             "starting_price": self.starting_price,
         }
 
+    def to_dict(self) -> dict:
+        return {
+            "auction_id": self.auction_id,
+            "min_bid_increment": self.min_bid_increment,
+            "starting_price": self.starting_price,
+        }
+
 
 @dataclass(slots=True)
 class EnglishAuctionType:

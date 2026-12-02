@@ -21,6 +21,8 @@ class AuctionParams(Protocol):
     @property
     def description(self) -> str: ...
 
+    def to_dict(self) -> dict: ...
+
 
 @runtime_checkable
 class AuctionType(Protocol):

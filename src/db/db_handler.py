@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.auction_data import Auction
 
-from ..core.auction_types import AuctionTypes
 from ..core.generic_type import AuctionState
 
 logger = logging.getLogger(__name__)
@@ -367,7 +366,7 @@ class Database:
 
             auction_id = cursor.lastrowid
 
-            Database._insert_into_params(cursor, auction_id, auction)
+            Database._insert_into_params(cursor, auction)
 
             Database.conn.commit()
             cursor.close()
@@ -506,32 +505,14 @@ class Database:
         return auction_values
 
     @staticmethod
-    def _insert_into_params(
-        cursor: sqlite3.Cursor, auction_id: int | None, auction: Auction
-    ) -> dict:
-        param_values = {}
-        if auction.auction_type_name == AuctionTypes.ENGLISH.value:
-            param_values = {
-                "auction_id": auction_id,
-                "min_bid_increment": auction.auction.min_bid_increment,  # pyright: ignore[reportAttributeAccessIssue]
-                "starting_price": auction.auction.starting_price,  # pyright: ignore[reportAttributeAccessIssue]
-            }
-            cursor.execute(
-                "INSERT INTO english_params (auction_id, min_bid_increment, starting_price) "
-                "VALUES (:auction_id, :min_bid_increment, :starting_price);",
-                param_values,
-            )
-        elif auction.auction_type_name == AuctionTypes.ROLL.value:
-            param_values = {
-                "auction_id": auction_id,
-                "min_value": auction.auction.min_value,  # pyright: ignore[reportAttributeAccessIssue]
-                "max_value": auction.auction.max_value,  # pyright: ignore[reportAttributeAccessIssue]
-            }
-            cursor.execute(
-                "INSERT INTO roll_params (auction_id, min_value, max_value) "
-                "VALUES (:auction_id, :min_value, :max_value);",
-                param_values,
-            )
+    def _insert_into_params(cursor: sqlite3.Cursor, auction: Auction) -> dict:
+        param_values = auction.auction.to_dict()
+        columns = ", ".join(param_values.keys())
+        values = ", :".join(param_values.keys())
+        cursor.execute(
+            f"INSERT INTO {auction.auction_type_name}_params ({columns}) VALUES (:{values});",
+            param_values,
+        )
         return param_values
 
     @staticmethod
