@@ -3,7 +3,6 @@ from enum import StrEnum
 
 from .globals import locales_path
 
-
 _TRANSLATORS_CACHE: dict[str, gettext.NullTranslations] = {}
 
 
@@ -27,3 +26,11 @@ def get_translator(language: LANGUAGE) -> gettext.NullTranslations:
     _TRANSLATORS_CACHE[language] = translation
 
     return translation
+
+
+def get_language_from_auction_data_dict(auction_data: dict) -> LANGUAGE:
+    return LANGUAGE(
+        auction_data["auction"]["language"]
+        if (_au := dict(auction_data.get("auction", {}))) and _au.get("language")
+        else LANGUAGE.EN.value
+    )

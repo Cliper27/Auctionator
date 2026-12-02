@@ -1,6 +1,6 @@
 import sqlite3
 
-from app.globals import db_path
+from src.globals import db_path
 
 table = "auction"
 column = "language"

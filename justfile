@@ -1,6 +1,18 @@
 default:
     @just --list
 
+# Sync venv
+[group("code")]
+sync:
+    uv sync --dev
+
+# format and lint
+[group("code")]
+check:
+    uv run ruff check --fix
+    uv run ruff format .
+    uv run mypy .
+
 # Create the database
 [group("database")]
 create:

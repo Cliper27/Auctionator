@@ -19,7 +19,7 @@ https://discordbotlist.com/bots/auctionator
 # Self-hosting
 To host the bot yourself, follow these steps:
 
-### 1. Install the python
+### 1. Install python
 The [python](https://www.python.org/) version is defined in [`.python-version`](https://github.com/Cliper27/Auctionator/blob/main/.python-version)
 
 
@@ -37,7 +37,7 @@ or use `just`:
 just create
 ```
 
-### 4. Compile transaltions
+### 4. Compile translations
 ```sh
 uv run compile_translations.py
 ```

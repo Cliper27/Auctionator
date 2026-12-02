@@ -26,14 +26,14 @@ msgstr "경매 유형을 선택하세요:"
 msgid "Something went wrong!"
 msgstr "문제가 발생했습니다!"
 
-#: app/core/auction_buttons.py:41 app/core/auction_buttons.py:49
-#: app/core/auction_buttons.py:210 app/core/auction_buttons.py:255
-#: app/core/auction_buttons.py:263 app/core/auction_buttons.py:367
-#: app/core/auction_buttons.py:375 app/core/auction_buttons.py:437
-#: app/core/auction_buttons.py:481 app/core/auction_buttons.py:489
-#: app/core/auction_buttons.py:516 app/core/auction_buttons.py:650
-#: app/core/auction_modal.py:101 app/core/auction_modal.py:115
-#: app/core/select_auction_type.py:184 app/core/select_auction_type.py:198
+#: src/core/auction_buttons.py:41 src/core/auction_buttons.py:49
+#: src/core/auction_buttons.py:210 src/core/auction_buttons.py:255
+#: src/core/auction_buttons.py:263 src/core/auction_buttons.py:367
+#: src/core/auction_buttons.py:375 src/core/auction_buttons.py:437
+#: src/core/auction_buttons.py:481 src/core/auction_buttons.py:489
+#: src/core/auction_buttons.py:516 src/core/auction_buttons.py:650
+#: src/core/auction_modal.py:101 src/core/auction_modal.py:115
+#: src/core/select_auction_type.py:184 src/core/select_auction_type.py:198
 #: main.py:132
 msgid "Something went wrong..."
 msgstr "문제가 발생했습니다..."
@@ -88,140 +88,140 @@ msgstr "후원 :hearts:"
 msgid "Your auction **%(msg_url)s** has ended!"
 msgstr "회원님의 경매 **%(msg_url)s**가 종료되었습니다!"
 
-#: app/core/auction_buttons.py:26
+#: src/core/auction_buttons.py:26
 msgid "Bid"
 msgstr "입찰"
 
-#: app/core/auction_buttons.py:66
+#: src/core/auction_buttons.py:66
 msgid ""
 "This auction only accepts one bid per person... and you already submitted"
 " yours!"
 msgstr "이 경매는 1인당 한 번만 입찰할 수 있습니다... 이미 입찰하셨습니다!"
 
-#: app/core/auction_buttons.py:98 app/core/auction_buttons.py:229
-#: app/core/auction_buttons.py:346 app/core/auction_modal.py:159
+#: src/core/auction_buttons.py:98 src/core/auction_buttons.py:229
+#: src/core/auction_buttons.py:346 src/core/auction_modal.py:159
 msgid "Bids"
 msgstr "입찰"
 
-#: app/core/auction_buttons.py:112 app/core/auction_buttons.py:117
+#: src/core/auction_buttons.py:112 src/core/auction_buttons.py:117
 msgid "Bid amount"
 msgstr "입찰 금액"
 
-#: app/core/auction_buttons.py:117
+#: src/core/auction_buttons.py:117
 msgid "Enter bid amount"
 msgstr "입찰 금액을 입력하세요"
 
-#: app/core/auction_buttons.py:128
+#: src/core/auction_buttons.py:128
 msgid "Error: Please enter a number."
 msgstr "오류: 숫자를 입력하세요."
 
-#: app/core/auction_buttons.py:133
+#: src/core/auction_buttons.py:133
 msgid "Error: Bid amount must be greater than 0."
 msgstr "오류: 입찰 금액은 0보다 커야 합니다."
 
-#: app/core/auction_buttons.py:146
+#: src/core/auction_buttons.py:146
 msgid "Error: Bid amount must be greater or equal than the starting price."
 msgstr "오류: 입찰 금액은 시작가 이상이어야 합니다."
 
-#: app/core/auction_buttons.py:156
+#: src/core/auction_buttons.py:156
 msgid "Error: Bid amount must be greater than the previous."
 msgstr "오류: 입찰 금액은 이전 입찰가보다 높아야 합니다."
 
-#: app/core/auction_buttons.py:162
+#: src/core/auction_buttons.py:162
 #, python-format
 msgid "Error: The minimum bidding increment is %(min_bid_increment)d."
 msgstr "오류: 최소 입찰 증가액은 %(min_bid_increment)d입니다."
 
-#: app/core/auction_buttons.py:197 app/core/auction_buttons.py:637
+#: src/core/auction_buttons.py:197 src/core/auction_buttons.py:637
 msgid "Submit"
 msgstr "제출"
 
-#: app/core/auction_buttons.py:244
+#: src/core/auction_buttons.py:244
 msgid "Break tie"
 msgstr "동점 해결"
 
-#: app/core/auction_buttons.py:359
+#: src/core/auction_buttons.py:359
 msgid "Delete Auction"
 msgstr "경매 삭제"
 
-#: app/core/auction_buttons.py:384 app/core/auction_buttons.py:502
+#: src/core/auction_buttons.py:384 src/core/auction_buttons.py:502
 msgid "[Error] Could not find server."
 msgstr "[오류] 서버를 찾을 수 없습니다."
 
-#: app/core/auction_buttons.py:391
+#: src/core/auction_buttons.py:391
 msgid "You are not authorized to delete this auction!"
 msgstr "이 경매를 삭제할 권한이 없습니다!"
 
-#: app/core/auction_buttons.py:397
+#: src/core/auction_buttons.py:397
 msgid "This will permanently delete the auction. Are you sure?"
 msgstr "경매가 영구적으로 삭제됩니다. 계속하시겠습니까?"
 
-#: app/core/auction_buttons.py:417
+#: src/core/auction_buttons.py:417
 msgid "Yes, delete the auction!"
 msgstr "예, 경매를 삭제합니다!"
 
-#: app/core/auction_buttons.py:424
+#: src/core/auction_buttons.py:424
 msgid "No, not yet!"
 msgstr "아니요, 아직입니다!"
 
-#: app/core/auction_buttons.py:447
+#: src/core/auction_buttons.py:447
 #, python-format
 msgid "Auction **%(auction_name)s** has been deleted!"
 msgstr "경매 **%(auction_name)s**가 삭제되었습니다!"
 
-#: app/core/auction_buttons.py:470 app/core/auction_buttons.py:698
+#: src/core/auction_buttons.py:470 src/core/auction_buttons.py:698
 msgid "End Auction"
 msgstr "경매 종료"
 
-#: app/core/auction_buttons.py:470 app/core/auction_buttons.py:520
-#: app/core/auction_buttons.py:534
+#: src/core/auction_buttons.py:470 src/core/auction_buttons.py:520
+#: src/core/auction_buttons.py:534
 msgid "Start Auction"
 msgstr "경매 시작"
 
-#: app/core/auction_buttons.py:509
+#: src/core/auction_buttons.py:509
 msgid "You are not authorized to control this auction!"
 msgstr "이 경매를 관리할 권한이 없습니다!"
 
-#: app/core/auction_buttons.py:537 app/core/auction_buttons.py:711
+#: src/core/auction_buttons.py:537 src/core/auction_buttons.py:711
 #, python-format
 msgid "Auction **%(auction_name)s** has ended!"
 msgstr "경매 **%(auction_name)s**가 종료되었습니다!"
 
-#: app/core/auction_buttons.py:551
+#: src/core/auction_buttons.py:551
 msgid "Duration"
 msgstr "기간"
 
-#: app/core/auction_buttons.py:558
+#: src/core/auction_buttons.py:558
 msgid "Days"
 msgstr "일"
 
-#: app/core/auction_buttons.py:559
+#: src/core/auction_buttons.py:559
 msgid "Hours"
 msgstr "시간"
 
-#: app/core/auction_buttons.py:560
+#: src/core/auction_buttons.py:560
 msgid "Minutes"
 msgstr "분"
 
-#: app/core/auction_buttons.py:564
+#: src/core/auction_buttons.py:564
 msgid ""
 "**Leave all at `0` for manual control. Otherwise, you will be notified "
 "via a _Private Message_ when your auction ends.**"
 msgstr "**수동으로 관리하려면 모두 `0`으로 두세요. 그렇지 않으면 경매 종료 시 _개인 메시지_로 알림을 받게 됩니다.**"
 
-#: app/core/auction_buttons.py:583
+#: src/core/auction_buttons.py:583
 msgid "Error: Please enter only integers."
 msgstr "오류: 정수만 입력하세요."
 
-#: app/core/auction_buttons.py:592
+#: src/core/auction_buttons.py:592
 msgid "Error: Negative values are not allowed."
 msgstr "오류: 음수는 허용되지 않습니다."
 
-#: app/core/auction_buttons.py:667
+#: src/core/auction_buttons.py:667
 msgid "Auction ends at :date:"
 msgstr "경매 종료 시각 :date:"
 
-#: app/core/auction_buttons.py:668 app/core/auction_buttons.py:676
+#: src/core/auction_buttons.py:668 src/core/auction_buttons.py:676
 #, python-format
 msgid ""
 "\n"
@@ -230,133 +230,133 @@ msgstr ""
 "\n"
 "경매 종료 시각 :date: <t:%(end_date)d:f>"
 
-#: app/core/auction_buttons.py:701
+#: src/core/auction_buttons.py:701
 #, python-format
 msgid "Auction **%(auction_name)s** has started!"
 msgstr "경매 **%(auction_name)s**가 시작되었습니다!"
 
-#: app/core/auction_modal.py:46
+#: src/core/auction_modal.py:46
 msgid "Create Auction"
 msgstr "경매 생성"
 
-#: app/core/auction_modal.py:60
+#: src/core/auction_modal.py:60
 msgid "Auction URL (optional)"
 msgstr "경매 URL (선택 사항)"
 
-#: app/core/auction_modal.py:62
+#: src/core/auction_modal.py:62
 msgid "URL link"
 msgstr "URL 링크"
 
-#: app/core/auction_modal.py:67
+#: src/core/auction_modal.py:67
 msgid "Description (optional)"
 msgstr "설명 (선택 사항)"
 
-#: app/core/auction_modal.py:70
+#: src/core/auction_modal.py:70
 msgid "Describe the item to be auctioned."
 msgstr "경매에 부칠 물품을 설명하세요."
 
-#: app/core/auction_modal.py:76
+#: src/core/auction_modal.py:76
 msgid "Channel to publish the auction"
 msgstr "경매를 게시할 채널"
 
-#: app/core/auction_modal.py:77
+#: src/core/auction_modal.py:77
 msgid "e.g. general"
 msgstr "예: general"
 
-#: app/core/auction_modal.py:91
+#: src/core/auction_modal.py:91
 msgid "❌ You must specify a valid channel."
 msgstr "❌ 유효한 채널을 지정해야 합니다."
 
-#: app/core/auction_modal.py:108
+#: src/core/auction_modal.py:108
 msgid "❌ Channel not found."
 msgstr "❌ 채널을 찾을 수 없습니다."
 
-#: app/core/auction_modal.py:125
+#: src/core/auction_modal.py:125
 msgid "*No description provided.*"
 msgstr "*설명이 제공되지 않았습니다.*"
 
-#: app/core/auction_modal.py:157
+#: src/core/auction_modal.py:157
 msgid "URL"
 msgstr "URL"
 
-#: app/core/auction_modal.py:159
+#: src/core/auction_modal.py:159
 msgid "*No bids yet.*"
 msgstr "*아직 입찰이 없습니다.*"
 
-#: app/core/auction_modal.py:201
+#: src/core/auction_modal.py:201
 #, python-format
 msgid "✔ Message sent to <#%(channel_id)s>."
 msgstr "✔ 메시지가 <#%(channel_id)s>에 전송되었습니다."
 
-#: app/core/auction_modal.py:206
+#: src/core/auction_modal.py:206
 msgid "❌ I don't have permission to send messages to that channel."
 msgstr "❌ 해당 채널에 메시지를 보낼 권한이 없습니다."
 
-#: app/core/select_auction_type.py:44
+#: src/core/select_auction_type.py:44
 msgid "Choose an option..."
 msgstr "옵션을 선택하세요..."
 
-#: app/core/select_auction_type.py:67
+#: src/core/select_auction_type.py:67
 msgid "English Auction Parameters"
 msgstr "영국식 경매 설정"
 
-#: app/core/select_auction_type.py:70
+#: src/core/select_auction_type.py:70
 msgid "Starting Price"
 msgstr "시작가"
 
-#: app/core/select_auction_type.py:71
+#: src/core/select_auction_type.py:71
 msgid "Enter the starting price"
 msgstr "시작가를 입력하세요"
 
-#: app/core/select_auction_type.py:76
+#: src/core/select_auction_type.py:76
 msgid "Minimum bidding increment"
 msgstr "최소 입찰 증가액"
 
-#: app/core/select_auction_type.py:77
+#: src/core/select_auction_type.py:77
 msgid "Enter the minimum bidding increment"
 msgstr "최소 입찰 증가액을 입력하세요"
 
-#: app/core/select_auction_type.py:90
+#: src/core/select_auction_type.py:90
 msgid "Error: Minimum bidding increment must be equal or greater than 0."
 msgstr "오류: 최소 입찰 증가액은 0 이상이어야 합니다."
 
-#: app/core/select_auction_type.py:104
+#: src/core/select_auction_type.py:104
 msgid "English parameters set. Proceed to enter generic auction info."
 msgstr "영국식 경매 설정이 완료되었습니다. 일반 경매 정보를 입력하세요."
 
-#: app/core/select_auction_type.py:116
+#: src/core/select_auction_type.py:116
 msgid "Roll Auction Parameters"
 msgstr "주사위 경매 설정"
 
-#: app/core/select_auction_type.py:119
+#: src/core/select_auction_type.py:119
 msgid "Minimum Value"
 msgstr "최소값"
 
-#: app/core/select_auction_type.py:120
+#: src/core/select_auction_type.py:120
 msgid "Enter the minimum roll value"
 msgstr "최소 굴림값을 입력하세요"
 
-#: app/core/select_auction_type.py:125
+#: src/core/select_auction_type.py:125
 msgid "Maximum Value"
 msgstr "최대값"
 
-#: app/core/select_auction_type.py:126
+#: src/core/select_auction_type.py:126
 msgid "Enter the maximum roll value"
 msgstr "최대 굴림값을 입력하세요"
 
-#: app/core/select_auction_type.py:139
+#: src/core/select_auction_type.py:139
 msgid "Error: Minimum value must be less than maximum value."
 msgstr "오류: 최소값은 최대값보다 작아야 합니다."
 
-#: app/core/select_auction_type.py:153
+#: src/core/select_auction_type.py:153
 msgid "Roll parameters set. Proceed to enter generic auction info."
 msgstr "주사위 경매 설정이 완료되었습니다. 일반 경매 정보를 입력하세요."
 
-#: app/core/select_auction_type.py:174
+#: src/core/select_auction_type.py:174
 msgid "Continue"
 msgstr "계속"
 
-#: app/core/types.py:60
+#: src/core/types.py:60
 #, python-format
 msgid ""
 "Each person rolls a random number from `%(min_value)d` to "
@@ -368,7 +368,7 @@ msgstr ""
 "가장 높은 숫자를 얻은 참가자가 승리합니다.\n"
 "동점인 경우 승자 전원이 다시 굴립니다."
 
-#: app/core/types.py:68
+#: src/core/types.py:68
 msgid ""
 "Each person rolls a random number from `min_value` to `max_value`. The "
 "highest number wins.\n"
@@ -379,7 +379,7 @@ msgstr ""
 "승리합니다.\n"
 "숫자는 정수입니다. 기본적으로 여러 명의 승자가 나올 수 있습니다. 동점인 경우 승자 전원이 다시 굴립니다."
 
-#: app/core/types.py:91
+#: src/core/types.py:91
 #, python-format
 msgid ""
 "Open ascending price auction.\n"
@@ -390,7 +390,7 @@ msgstr ""
 "최소 입찰 증가액: `%(min_bid_increment)d`\n"
 "시작가: `%(starting_price)d`\n"
 
-#: app/core/types.py:102
+#: src/core/types.py:102
 msgid ""
 "Open ascending price auction. A minimum bidding increment can be set. "
 "Highest bid wins.\n"

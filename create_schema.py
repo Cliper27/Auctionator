@@ -1,11 +1,11 @@
 import sqlite3
 from pathlib import Path
 
-from app.globals import db_path
+from src.globals import db_path
 
 
 def main() -> None:
-    schema_filepath = Path(__file__).parent / "app" / "db" / "schema.sql"
+    schema_filepath = Path(__file__).parent / "src" / "db" / "schema.sql"
     if not schema_filepath.is_file():
         schema_filepath = Path("schema.sql")
         if not schema_filepath.is_file():

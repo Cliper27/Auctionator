@@ -1,36 +1,39 @@
-import os
 import logging
-from logging.handlers import RotatingFileHandler
-from typing import Final, Optional
+import os
 from datetime import datetime
+from logging.handlers import RotatingFileHandler
+from typing import Final
 
-from dotenv import load_dotenv
 from discord import (
+    Attachment,
+    CategoryChannel,
+    Embed,
+    Forbidden,
+    ForumChannel,
     Intents,
     Interaction,
-    Attachment,
-    Embed,
     NotFound,
-    ui,
-    Forbidden,
     app_commands,
+    ui,
 )
+from discord.abc import PrivateChannel
 from discord.ext import commands, tasks
+from dotenv import load_dotenv
 
-from app.core import (
-    SelectAuctionTypeView,
-    AUCTION_TYPES,
+from src import __version__
+from src.core import (
+    AuctionControlButton,
+    AuctionGenericParams,
+    AuctionState,
     BidButton,
     BreakTieButton,
-    AuctionControlButton,
     DeleteButton,
-    AuctionGenericParams,
-    AuctionTypes,
-    AuctionState,
+    SelectAuctionTypeView,
+    TieBreakableAuctionType,
+    auction_type_registry,
 )
-from app.db import Database
-from app.i18n import LANGUAGE, get_translator
-from app import __version__
+from src.db import Database
+from src.i18n import LANGUAGE, get_translator
 
 logger = logging.getLogger(__name__)
 
@@ -54,10 +57,11 @@ def regenerate_buttons(auction: dict):
     language = LANGUAGE(auction["language"] or LANGUAGE.EN.value)
     auction_id = auction["id"]
     state = auction["state"]
-    if auction["ends_at"]:
-        if datetime.now() >= datetime.strptime(auction["ends_at"], "%Y-%m-%d %H:%M:%S"):
-            Database.close_auction(auction_id)
-            state = AuctionState.CLOSED.value
+    if auction["ends_at"] and (
+        datetime.now() >= datetime.strptime(auction["ends_at"], "%Y-%m-%d %H:%M:%S")
+    ):
+        Database.close_auction(auction_id)
+        state = AuctionState.CLOSED.value
 
     buttons_view = ui.View(timeout=None)
     buttons_view.add_item(
@@ -67,7 +71,8 @@ def regenerate_buttons(auction: dict):
             language=language,
         )
     )
-    if auction["type"] == AuctionTypes.ROLL.value:
+    plugin = auction_type_registry.get(auction["type"])
+    if isinstance(plugin, TieBreakableAuctionType):
         buttons_view.add_item(
             BreakTieButton(
                 custom_id=f"break_tie_button:{auction_id}", language=language
@@ -92,8 +97,8 @@ async def create(
     interaction: Interaction,
     *,
     auction_name: str,
-    image: Optional[Attachment] = None,
-    language: Optional[LANGUAGE] = None,
+    image: Attachment | None = None,
+    language: LANGUAGE | None = None,
 ) -> None:
     lang = language or LANGUAGE.EN
     agp = AuctionGenericParams(
@@ -114,7 +119,7 @@ async def create(
 
 @bot.tree.command(name="list_auctions", description="List all currently open auctions.")
 @language_choices
-async def list_(interaction: Interaction, language: Optional[LANGUAGE] = None) -> None:
+async def list_(interaction: Interaction, language: LANGUAGE | None = None) -> None:
     lang = language or LANGUAGE.EN
     _ = get_translator(lang).gettext
 
@@ -144,7 +149,7 @@ async def list_(interaction: Interaction, language: Optional[LANGUAGE] = None) -
 
 @bot.tree.command(name="help", description="Lists all available commands")
 @language_choices
-async def help_(interaction: Interaction, language: Optional[LANGUAGE] = None) -> None:
+async def help_(interaction: Interaction, language: LANGUAGE | None = None) -> None:
     lang = language or LANGUAGE.EN
     _ = get_translator(lang).gettext
 
@@ -168,10 +173,9 @@ async def help_(interaction: Interaction, language: Optional[LANGUAGE] = None) -
     embed.add_field(name=_("Commands"), value=value, inline=False)
 
     value = _("Currently, the supported auction types are:\n")
-    for k, cls in AUCTION_TYPES.items():
-        gd = cls.generic_description(_)
-        gd = gd[: gd.index("\n")]
-        value += f" - **{k.value}**: {gd}\n"
+    for plugin in auction_type_registry.all():
+        gd = plugin.generic_description(_).split("\n", 1)[0]
+        value += f" - **{plugin.id}**: {gd}\n"
     embed.add_field(name=_("Auction types"), value=value, inline=False)
     embed.add_field(
         name=_("Community discord"), value="https://discord.gg/U5eCmu79wD", inline=False
@@ -256,18 +260,24 @@ async def on_ready() -> None:
 
     for m, au in zip(messages, auctions):
         channel = bot.get_channel(m["channel_id"])
-        if channel:
-            try:
-                message = await channel.fetch_message(m["id"])  # pyright: ignore[reportAttributeAccessIssue]
-                buttons_view = regenerate_buttons(au)
-                await message.edit(view=buttons_view)  # Reattach buttons
-                bot.add_view(buttons_view)  # Register the view globally
-            except NotFound:
-                logger.exception(f"Message {m['id']} not found, auction might be lost.")
-                Database.delete_auction_by_message_id(m["id"])
-            except Forbidden:
-                logger.exception(f"Cannot access message {m['id']}. Permissions error.")
-                Database.delete_auction_by_message_id(m["id"])
+        if not channel:
+            continue
+
+        if isinstance(channel, (ForumChannel, CategoryChannel, PrivateChannel)):
+            logger.error("channel is ForumChannel, CategoryChannel or PrivateChannel")
+            continue
+
+        try:
+            message = await channel.fetch_message(m["id"])
+            buttons_view = regenerate_buttons(au)
+            await message.edit(view=buttons_view)  # Reattach buttons
+            bot.add_view(buttons_view)  # Register the view globally
+        except NotFound:
+            logger.exception(f"Message {m['id']} not found, auction might be lost.")
+            Database.delete_auction_by_message_id(m["id"])
+        except Forbidden:
+            logger.exception(f"Cannot access message {m['id']}. Permissions error.")
+            Database.delete_auction_by_message_id(m["id"])
     logger.info("Views restored after bot restart!")
     print("Views restored after bot restart!")
 

@@ -1,30 +1,29 @@
-from typing import Optional
 import logging
 
+import discord.utils
 from discord import (
-    Interaction,
-    ui,
-    Embed,
-    TextStyle,
     Attachment,
+    Embed,
     File,
-    TextChannel,
-    User,
+    Interaction,
     Member,
+    TextChannel,
+    TextStyle,
+    User,
+    ui,
 )
 from discord.ext import commands
-import discord.utils
 
-from .auction_data import Auction
-from .types import Roll, English, AuctionTypes
+from ..i18n import LANGUAGE, get_translator
 from .auction_buttons import (
+    AuctionControlButton,
     BidButton,
     BreakTieButton,
-    AuctionControlButton,
     DeleteButton,
 )
-from ..i18n import LANGUAGE, get_translator
-
+from .auction_data import Auction
+from .auction_registry import auction_type_registry
+from .auction_types import TieBreakableAuctionType
 
 logger = logging.getLogger(__name__)
 
@@ -38,8 +37,8 @@ class AuctionModal(ui.Modal):
         auction_type: str,
         channel: TextChannel,
         language: LANGUAGE = LANGUAGE.EN,
-        auction_params: Optional[dict] = None,
-        image: Optional[Attachment] = None,
+        auction_params: dict | None = None,
+        image: Attachment | None = None,
     ) -> None:
         self.language = language
         _ = get_translator(self.language).gettext
@@ -51,9 +50,9 @@ class AuctionModal(ui.Modal):
         self.author = author
         self.auction_type = auction_type
         self.auction_params = auction_params
-        self.auction_data = None
+        self.auction_data: Auction | None = None
         self.thumbnail_image = "gavel_icon.png"
-        self.embed = None
+        self.embed: Embed | None = None
 
         self.add_item(
             ui.TextInput(
@@ -82,9 +81,10 @@ class AuctionModal(ui.Modal):
 
     async def on_submit(self, interaction: Interaction) -> None:
         _ = get_translator(self.language).gettext
-        url = self.children[0].value or None  # pyright: ignore[reportAttributeAccessIssue]
-        description = self.children[1].value or None  # pyright: ignore[reportAttributeAccessIssue]
-        channel_name = self.children[2].value or None  # pyright: ignore[reportAttributeAccessIssue]
+        children = [child for child in self.children if isinstance(child, ui.TextInput)]
+        url = children[0].value or None
+        description = children[1].value or None
+        channel_name = children[2].value or None
 
         if not channel_name:
             await interaction.response.send_message(
@@ -92,8 +92,7 @@ class AuctionModal(ui.Modal):
             )
             return
 
-        if channel_name.startswith("#"):
-            channel_name = channel_name[1:]
+        channel_name = channel_name.removeprefix("#")
 
         if interaction.guild is None:
             logger.error("interaction.guild is None in AuctionModal")
@@ -131,26 +130,15 @@ class AuctionModal(ui.Modal):
         )
         self.embed.set_thumbnail(url=f"attachment://{self.thumbnail_image}")
 
-        if self.auction_type == AuctionTypes.ROLL.value:
-            au = Roll(
-                min_value=self.auction_params["min_value"],
-                max_value=self.auction_params["max_value"],
-                language=self.language,
-            )
-            self.embed.add_field(
-                name=f"{self.auction_type} ({au.min_value} - {au.max_value})",
-                value=au.description,
-                inline=False,
-            )
-        elif self.auction_type == AuctionTypes.ENGLISH.value:
-            au = English(
-                min_bid_increment=self.auction_params["min_bid_increment"],
-                starting_price=self.auction_params["starting_price"],
-                language=self.language,
-            )
-            self.embed.add_field(
-                name=f"{self.auction_type}", value=au.description, inline=False
-            )
+        plugin = auction_type_registry.get(self.auction_type)
+        type_parameters = plugin.create_parameters(
+            **self.auction_params, language=self.language
+        )
+        self.embed.add_field(
+            name=plugin.get_embed_title(type_parameters),
+            value=type_parameters.description,
+            inline=False,
+        )
         if self.image:
             self.embed.set_image(url=self.image.url)
         if url:
@@ -176,7 +164,7 @@ class AuctionModal(ui.Modal):
         buttons_view.add_item(
             BidButton(custom_id=f"bid_button:{auction_id}", language=self.language)
         )
-        if self.auction_type == AuctionTypes.ROLL.value:
+        if isinstance(plugin, TieBreakableAuctionType):
             buttons_view.add_item(
                 BreakTieButton(
                     custom_id=f"break_tie_button:{auction_id}", language=self.language

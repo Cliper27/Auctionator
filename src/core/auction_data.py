@@ -1,14 +1,13 @@
-from dataclasses import dataclass
-from typing import Optional
 import logging
+from dataclasses import dataclass
 
-from discord import Message, Attachment, User, Member
+from discord import Attachment, Member, Message, User
 
-from .types import AUCTION_TYPES, AuctionTypes, AuctionState
-from .bid import Bid
 from ..db import Database
 from ..i18n import LANGUAGE
-
+from .auction_registry import auction_type_registry
+from .bid import Bid
+from .generic_type import AuctionState
 
 logger = logging.getLogger(__name__)
 
@@ -21,26 +20,23 @@ class Auction:
     author: User | Member
     language: LANGUAGE = LANGUAGE.EN
     message_: Message | None = None
-    image: Optional[Attachment] = None
-    url: Optional[str] = None
-    description: Optional[str] = None
+    image: Attachment | None = None
+    url: str | None = None
+    description: str | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self.state: AuctionState = AuctionState.CLOSED
         self.bids: list[Bid] = []
-        if self.auction_type_name not in AuctionTypes:
-            raise NotImplementedError(
-                f"Auction type {self.auction_type_name} not implemented."
-            )
-
-        self.auction = AUCTION_TYPES[AuctionTypes(self.auction_type_name)](
+        plugin = auction_type_registry.get(self.auction_type_name)
+        self.auction = plugin.create_parameters(
             **self.auction_params, language=self.language
         )
 
-        if self.message_ and self.message_.guild and self.message_.channel:
-            self.message_url = f"https://discord.com/channels/{self.message_.guild.id}/{self.message_.channel.id}/{self.message_.id}"
-        else:
-            self.message_url = None
+        self.message_url = (
+            f"https://discord.com/channels/{self.message_.guild.id}/{self.message_.channel.id}/{self.message_.id}"
+            if self.message_ and self.message_.guild and self.message_.channel
+            else None
+        )
 
         self.auction.auction_id = Database.insert_auction(self)
 
