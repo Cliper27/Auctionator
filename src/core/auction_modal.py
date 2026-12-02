@@ -80,6 +80,8 @@ class AuctionModal(ui.Modal):
         )
 
     async def on_submit(self, interaction: Interaction) -> None:
+        await interaction.response.defer(ephemeral=True)
+
         _ = get_translator(self.language).gettext
         children = [child for child in self.children if isinstance(child, ui.TextInput)]
         url = children[0].value or None
@@ -185,16 +187,15 @@ class AuctionModal(ui.Modal):
             message = await channel.send(
                 embed=self.embed, file=thumbnail_file, view=buttons_view
             )
-            await interaction.response.send_message(
+            self.auction_data.message = message
+            await interaction.followup.send(
                 _("✔ Message sent to <#%(channel_id)s>.") % {"channel_id": channel.id},
                 ephemeral=True,
             )
         except discord.Forbidden:
-            await interaction.response.send_message(
+            await interaction.followup.send(
                 _("❌ I don't have permission to send messages to that channel."),
                 ephemeral=True,
             )
             self.auction_data.delete()
             return
-
-        self.auction_data.message = message
