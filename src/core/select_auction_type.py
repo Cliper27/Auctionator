@@ -33,7 +33,7 @@ class SelectAuctionType(Select):
         options = []
         for plugin in auction_type_registry.all():
             description = plugin.generic_description(_).split("\n", 1)[0]
-            options.append(SelectOption(label=plugin.id, description=description[:100]))
+            options.append(SelectOption(label=plugin.id, description=description))
         super().__init__(
             placeholder=_("Choose an option..."),
             options=options,
