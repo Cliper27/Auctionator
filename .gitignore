@@ -177,5 +177,8 @@ cython_debug/
 # VSCode
 /.vscode
 
+# Ruff
+/.ruff_cache
+
 # Custom
 resources/dummy_item.jpg
