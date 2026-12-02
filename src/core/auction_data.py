@@ -24,7 +24,7 @@ class Auction:
     url: str | None = None
     description: str | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self.state: AuctionState = AuctionState.CLOSED
         self.bids: list[Bid] = []
         plugin = auction_type_registry.get(self.auction_type_name)

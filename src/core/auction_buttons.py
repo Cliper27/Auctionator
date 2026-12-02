@@ -1,7 +1,15 @@
 import logging
 from datetime import datetime, timedelta
 
-from discord import ButtonStyle, Interaction, InteractionMessage, NotFound, ui
+from discord import (
+    ButtonStyle,
+    CategoryChannel,
+    ForumChannel,
+    Interaction,
+    InteractionMessage,
+    NotFound,
+    ui,
+)
 from discord.ui import Button, Modal, TextDisplay, TextInput, View
 
 from ..db import Database
@@ -185,8 +193,17 @@ class ConfirmationView(View):
                 _("Something went wrong..."), ephemeral=True
             )
             return
+
+        if isinstance(channel, (ForumChannel, CategoryChannel)):
+            logger.error("channel is ForumChannel or CategoryChannel")
+            await interaction.response.send_message(
+                _("Auctionator cannot be used in a Forum Channel or Category Channel"),
+                ephemeral=True,
+            )
+            return
+
         try:
-            message = await channel.fetch_message(message_id)  # pyright: ignore[reportAttributeAccessIssue]
+            message = await channel.fetch_message(message_id)
             Database.delete_auction_by_message_id(message_id)
             await message.delete()
             if self.message is not None:

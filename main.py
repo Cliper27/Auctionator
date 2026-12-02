@@ -6,14 +6,17 @@ from typing import Final
 
 from discord import (
     Attachment,
+    CategoryChannel,
     Embed,
     Forbidden,
+    ForumChannel,
     Intents,
     Interaction,
     NotFound,
     app_commands,
     ui,
 )
+from discord.abc import PrivateChannel
 from discord.ext import commands, tasks
 from dotenv import load_dotenv
 
@@ -257,18 +260,24 @@ async def on_ready() -> None:
 
     for m, au in zip(messages, auctions):
         channel = bot.get_channel(m["channel_id"])
-        if channel:
-            try:
-                message = await channel.fetch_message(m["id"])  # pyright: ignore[reportAttributeAccessIssue]
-                buttons_view = regenerate_buttons(au)
-                await message.edit(view=buttons_view)  # Reattach buttons
-                bot.add_view(buttons_view)  # Register the view globally
-            except NotFound:
-                logger.exception(f"Message {m['id']} not found, auction might be lost.")
-                Database.delete_auction_by_message_id(m["id"])
-            except Forbidden:
-                logger.exception(f"Cannot access message {m['id']}. Permissions error.")
-                Database.delete_auction_by_message_id(m["id"])
+        if not channel:
+            continue
+
+        if isinstance(channel, (ForumChannel, CategoryChannel, PrivateChannel)):
+            logger.error("channel is ForumChannel, CategoryChannel or PrivateChannel")
+            continue
+
+        try:
+            message = await channel.fetch_message(m["id"])
+            buttons_view = regenerate_buttons(au)
+            await message.edit(view=buttons_view)  # Reattach buttons
+            bot.add_view(buttons_view)  # Register the view globally
+        except NotFound:
+            logger.exception(f"Message {m['id']} not found, auction might be lost.")
+            Database.delete_auction_by_message_id(m["id"])
+        except Forbidden:
+            logger.exception(f"Cannot access message {m['id']}. Permissions error.")
+            Database.delete_auction_by_message_id(m["id"])
     logger.info("Views restored after bot restart!")
     print("Views restored after bot restart!")
 
