@@ -26,8 +26,8 @@ from src.core import (
     BreakTieButton,
     DeleteButton,
     SelectAuctionTypeView,
+    auction_type_registry,
 )
-from src.core.auction_registry import auction_type_registry
 from src.db import Database
 from src.i18n import LANGUAGE, get_translator
 
