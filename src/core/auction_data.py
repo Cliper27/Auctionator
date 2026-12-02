@@ -32,10 +32,11 @@ class Auction:
             **self.auction_params, language=self.language
         )
 
-        if self.message_ and self.message_.guild and self.message_.channel:
-            self.message_url = f"https://discord.com/channels/{self.message_.guild.id}/{self.message_.channel.id}/{self.message_.id}"
-        else:
-            self.message_url = None
+        self.message_url = (
+            f"https://discord.com/channels/{self.message_.guild.id}/{self.message_.channel.id}/{self.message_.id}"
+            if self.message_ and self.message_.guild and self.message_.channel
+            else None
+        )
 
         self.auction.auction_id = Database.insert_auction(self)
 

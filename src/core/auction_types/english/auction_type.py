@@ -5,9 +5,10 @@ from typing import Any
 from discord import Interaction
 from discord.ui import Modal
 
-from ...i18n import LANGUAGE, get_translator
-from ..select_auction_type import EnglishParametersModal, SelectAuctionTypeView
-from .common import AuctionTypes
+from ....i18n import LANGUAGE, get_language_from_auction_data_dict, get_translator
+from ...select_auction_type import EnglishParametersModal, SelectAuctionTypeView
+from ..common import AuctionTypes
+from .modals import EnglishBidAmountModal
 
 
 class Defaults:
@@ -68,4 +69,8 @@ class EnglishAuctionType:
         return AuctionTypes.ENGLISH.value
 
     async def handle_bid(self, interaction: Interaction, auction_data: dict) -> None:
-        raise NotImplementedError("TODO")
+        await interaction.response.send_modal(
+            EnglishBidAmountModal(
+                auction_data, get_language_from_auction_data_dict(auction_data)
+            )
+        )

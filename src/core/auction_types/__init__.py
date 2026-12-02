@@ -1,4 +1,4 @@
-from .common import AuctionType, AuctionTypes
+from .common import AuctionType, AuctionTypes, TieBreakableAuctionType
 from .english import English, EnglishAuctionType
 from .roll import Roll, RollAuctionType, RollEmbedTitleParams
 
@@ -10,4 +10,5 @@ __all__ = [
     "Roll",
     "RollAuctionType",
     "RollEmbedTitleParams",
+    "TieBreakableAuctionType",
 ]

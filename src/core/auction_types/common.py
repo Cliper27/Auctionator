@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from enum import StrEnum
-from typing import Any, Protocol
+from typing import Any, Protocol, runtime_checkable
 
 from discord import Interaction
 from discord.ui import Modal
@@ -22,6 +22,7 @@ class AuctionParams(Protocol):
     def description(self) -> str: ...
 
 
+@runtime_checkable
 class AuctionType(Protocol):
     id: str
     supports_tie_breaking: bool
@@ -42,5 +43,6 @@ class AuctionType(Protocol):
     ) -> None: ...
 
 
+@runtime_checkable
 class TieBreakableAuctionType(AuctionType, Protocol):
     async def break_tie(self, interaction: Interaction, auction_data: dict) -> None: ...
