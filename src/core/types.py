@@ -1,9 +1,14 @@
 from collections.abc import Callable
 from enum import StrEnum
+from typing import Protocol
 
 from ..i18n import LANGUAGE, get_translator
 from .auction_registry import AuctionTypePlugin, auction_type_registry
-from .select_auction_type import EnglishParametersModal, RollParametersModal
+from .select_auction_type import (
+    EnglishParametersModal,
+    RollParametersModal,
+    SelectAuctionTypeView,
+)
 
 
 class Roll:
@@ -71,20 +76,27 @@ class AuctionTypes(StrEnum):
     ENGLISH = "english"
 
 
+class RollEmbedTitleParams(Protocol):
+    min_value: int
+    max_value: int
+
+
+def roll_embed_title_params(params: RollEmbedTitleParams) -> str:
+    return f"{AuctionTypes.ROLL.value} ({params.min_value} - {params.max_value})"
+
+
 auction_type_registry.register(
-    AuctionTypePlugin(
+    AuctionTypePlugin[SelectAuctionTypeView, RollEmbedTitleParams](
         id=AuctionTypes.ROLL.value,
         parameters_class=Roll,
         generic_description=Roll.generic_description,
-        supports_tie_breaking=True,
         configuration_modal_factory=RollParametersModal,
-        embed_title_factory=lambda params: (
-            f"{AuctionTypes.ROLL.value} ({params.min_value} - {params.max_value})"
-        ),
+        supports_tie_breaking=True,
+        embed_title_factory=roll_embed_title_params,
     )
 )
 auction_type_registry.register(
-    AuctionTypePlugin(
+    AuctionTypePlugin[SelectAuctionTypeView, object](
         id=AuctionTypes.ENGLISH.value,
         parameters_class=English,
         generic_description=English.generic_description,
