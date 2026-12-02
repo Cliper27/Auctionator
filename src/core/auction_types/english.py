@@ -3,9 +3,10 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from discord import Interaction
-from discord.ui import Modal, View
+from discord.ui import Modal
 
 from ...i18n import LANGUAGE, get_translator
+from ..select_auction_type import EnglishParametersModal, SelectAuctionTypeView
 from .common import AuctionTypes
 
 
@@ -59,7 +60,8 @@ class EnglishAuctionType:
             kwargs.get("language", Defaults.language),
         )
 
-    def create_configuration_modal(self, parent_view: View) -> Modal: ...
+    def create_configuration_modal(self, parent_view: SelectAuctionTypeView) -> Modal:
+        return EnglishParametersModal(parent_view)
 
     def get_embed_title(self, parameters: Any) -> str:
         del parameters
