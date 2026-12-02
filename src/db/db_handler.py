@@ -365,8 +365,10 @@ class Database:
             Database._insert_into_auction(cursor, auction)
 
             auction_id = cursor.lastrowid
+            if auction_id is None:
+                raise sqlite3.Error
 
-            Database._insert_into_params(cursor, auction)
+            Database._insert_into_params(cursor, auction_id, auction)
 
             Database.conn.commit()
             cursor.close()
@@ -505,8 +507,11 @@ class Database:
         return auction_values
 
     @staticmethod
-    def _insert_into_params(cursor: sqlite3.Cursor, auction: Auction) -> dict:
+    def _insert_into_params(
+        cursor: sqlite3.Cursor, auction_id: int, auction: Auction
+    ) -> dict:
         param_values = auction.auction.to_dict()
+        param_values["auction_id"] = auction_id
         columns = ", ".join(param_values.keys())
         values = ", :".join(param_values.keys())
         cursor.execute(

@@ -31,8 +31,6 @@ def get_translator(language: LANGUAGE) -> gettext.NullTranslations:
 def get_language_from_auction_data_dict(auction_data: dict) -> LANGUAGE:
     return LANGUAGE(
         auction_data["auction"]["language"]
-        if (_au := auction_data.get("auction", {}))
-        and isinstance(_au, dict)
-        and _au.get("language")
+        if (_au := dict(auction_data.get("auction", {}))) and _au.get("language")
         else LANGUAGE.EN.value
     )
