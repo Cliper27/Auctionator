@@ -151,7 +151,7 @@ class RollAuctionType:
             value_bid = ""
 
         old_bids = auction_data["bids"]
-        tie_breakers = [b["tie_breaker"] for b in old_bids]
+        tie_breakers = [b.get("tie_breaker", 0) for b in old_bids]
         if not all(x == 0 for x in tie_breakers):
             old_bids = [b for b in old_bids if b["tie_breaker"] == 1]
         highest_amount = max([b["amount"] for b in old_bids])
